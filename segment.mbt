@@ -14,14 +14,14 @@ pub fn parse_message(data : BytesView) -> Message raise CapnpError {
   if data.length() < 4 {
     raise CapnpError::Message("Message too short")
   }
-  let segment_count = read_uint32(data, 0).to_int() + 1
+  let segment_count = read_uint32(data, 0).reinterpret_as_int() + 1
   let mut offset = 4
   let segment_sizes = Array::make(segment_count, 0)
   for i = 0; i < segment_count; i = i + 1 {
     if offset + 4 > data.length() {
       raise CapnpError::Message("Incomplete segment table")
     }
-    let size = read_uint32(data, offset).to_int()
+    let size = read_uint32(data, offset).reinterpret_as_int()
     segment_sizes[i] = size
     offset = offset + 4
   }
@@ -33,7 +33,7 @@ pub fn parse_message(data : BytesView) -> Message raise CapnpError {
     if offset + size * 8 > data.length() {
       raise CapnpError::Message("Incomplete segment data")
     }
-    let segment_data = try! data[offset:offset + size * 8]
+    let segment_data = data[offset:offset + size * 8]
     let segment_id = i.to_uint64().to_uint()
     let seg = Segment::{ id: segment_id, data: segment_data }
     segments.push(seg)

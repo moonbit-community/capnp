@@ -31,8 +31,8 @@ pub fn Decoder::decode_root(self : Decoder) -> CapValue raise CapnpError {
   }
   let parsed = parse_pointer(pointer_word)
   match parsed {
-    ParsedPointer::Struct(ptr) => self.decode_struct(ptr, first_segment)
-    ParsedPointer::List(ptr) => self.decode_list(ptr, first_segment)
+    ParsedPointer::Struct(ptr) => Decoder::decode_struct(self, ptr, first_segment)
+    ParsedPointer::List(ptr) => Decoder::decode_list(self, ptr, first_segment)
     _ => raise CapnpError::InvalidPointerKind(pointer_word & 0x3)
   }
 }
@@ -65,9 +65,9 @@ pub fn Decoder::decode_struct(
     let parsed = parse_pointer(pointer_word)
     match parsed {
       ParsedPointer::Struct(sptr) =>
-        pointers.push(self.decode_struct(sptr, segment))
+        pointers.push(Decoder::decode_struct(self, sptr, segment))
       ParsedPointer::List(lptr) =>
-        pointers.push(self.decode_list(lptr, segment))
+        pointers.push(Decoder::decode_list(self, lptr, segment))
       _ => pointers.push(CapValue::Void)
     }
   }
@@ -85,7 +85,7 @@ pub fn Decoder::decode_list(
   let data_start = 8 + ptr_offset_bytes
   match ptr.element_size {
     ListElementKind::Byte1 => {
-      let count = ptr.size.to_int()
+      let count = ptr.size.reinterpret_as_int()
       if data_start + count > segment.data.length() {
         raise CapnpError::PointerOutOfBounds(
           data_start + count,
@@ -99,7 +99,7 @@ pub fn Decoder::decode_list(
       CapValue::List(CapList::{ element_type: ListElementKind::Byte1, values })
     }
     ListElementKind::Byte2 => {
-      let count = ptr.size.to_int()
+      let count = ptr.size.reinterpret_as_int()
       if data_start + count * 2 > segment.data.length() {
         raise CapnpError::PointerOutOfBounds(
           data_start + count * 2,
@@ -115,7 +115,7 @@ pub fn Decoder::decode_list(
       CapValue::List(CapList::{ element_type: ListElementKind::Byte2, values })
     }
     ListElementKind::Byte4 => {
-      let count = ptr.size.to_int()
+      let count = ptr.size.reinterpret_as_int()
       if data_start + count * 4 > segment.data.length() {
         raise CapnpError::PointerOutOfBounds(
           data_start + count * 4,
@@ -131,7 +131,7 @@ pub fn Decoder::decode_list(
       CapValue::List(CapList::{ element_type: ListElementKind::Byte4, values })
     }
     ListElementKind::Byte8 => {
-      let count = ptr.size.to_int()
+      let count = ptr.size.reinterpret_as_int()
       if data_start + count * 8 > segment.data.length() {
         raise CapnpError::PointerOutOfBounds(
           data_start + count * 8,
