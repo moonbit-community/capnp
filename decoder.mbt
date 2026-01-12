@@ -35,14 +35,16 @@ pub fn Decoder::decode_root(self : Decoder) -> CapValue raise CapnpError {
       Decoder::decode_struct(self, ptr, first_segment)
     ParsedPointer::List(ptr) => Decoder::decode_list(self, ptr, first_segment)
     ParsedPointer::Far(ptr) => {
-      let (target_segment, target_ptr) =
-        self.resolve_far_pointer(ptr, first_segment)
+      let (target_segment, target_ptr) = self.resolve_far_pointer(
+        ptr, first_segment,
+      )
       match target_ptr {
         ParsedPointer::Struct(sptr) =>
           Decoder::decode_struct(self, sptr, target_segment)
         ParsedPointer::List(lptr) =>
           Decoder::decode_list(self, lptr, target_segment)
-        _ => raise CapnpError::Message("Unsupported pointer type in far pointer")
+        _ =>
+          raise CapnpError::Message("Unsupported pointer type in far pointer")
       }
     }
     _ => raise CapnpError::InvalidPointerKind(pointer_word & 0x3)
@@ -70,10 +72,10 @@ pub fn Decoder::resolve_far_pointer(
     let landing_pad = read_pointer(target_segment.data, offset)
     let parsed_landing = parse_pointer(landing_pad)
     match parsed_landing {
-      ParsedPointer::Struct(sptr) => (target_segment, ParsedPointer::Struct(sptr))
+      ParsedPointer::Struct(sptr) =>
+        (target_segment, ParsedPointer::Struct(sptr))
       ParsedPointer::List(lptr) => (target_segment, ParsedPointer::List(lptr))
-      _ =>
-        raise CapnpError::Message("Unsupported landing pad pointer type")
+      _ => raise CapnpError::Message("Unsupported landing pad pointer type")
     }
   } else {
     let offset = far_ptr.offset.reinterpret_as_int() * 8
@@ -132,9 +134,11 @@ pub fn Decoder::decode_list(
   let ptr_offset_bytes = ptr_offset_words * 8
   let data_start = 8 + ptr_offset_bytes
   match ptr.element_size {
-    ListElementKind::Void => CapValue::List(
-      CapList::{ element_type: ListElementKind::Void, values: [] },
-    )
+    ListElementKind::Void =>
+      CapValue::List(CapList::{
+        element_type: ListElementKind::Void,
+        values: [],
+      })
     ListElementKind::Bit1 => {
       let count = ptr.size.reinterpret_as_int()
       let byte_count = (count + 7) / 8
@@ -239,10 +243,7 @@ pub fn Decoder::decode_list(
           }
         }
       }
-      CapValue::List(CapList::{
-        element_type: ListElementKind::Pointer,
-        values,
-      })
+      CapValue::List(CapList::{ element_type: ListElementKind::Pointer, values })
     }
     ListElementKind::Composite =>
       raise CapnpError::Message("List element type Composite not yet implemented")
