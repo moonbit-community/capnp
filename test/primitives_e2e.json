@@ -1,0 +1,13 @@
+{
+  "boolField": true,
+  "int8Field": -42,
+  "int16Field": -1000,
+  "int32Field": -100000,
+  "int64Field": -10000000000,
+  "uint8Field": 255,
+  "uint16Field": 65535,
+  "uint32Field": 4294967295,
+  "uint64Field": 18446744073709551615,
+  "float32Field": 3.14159,
+  "float64Field": 3.141592653589793
+}
