@@ -246,6 +246,8 @@ pub fn Decoder::decode_list(
       CapValue::List(CapList::{ element_type: ListElementKind::Pointer, values })
     }
     ListElementKind::Composite =>
-      raise CapnpError::Message("List element type Composite not yet implemented")
+      raise CapnpError::Message(
+        "List element type Composite not yet implemented",
+      )
   }
 }
