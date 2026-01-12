@@ -7,28 +7,33 @@ pub enum PointerKind {
   Other
 }
 
+///|
 pub struct StructPointer {
   offset : Int
   data_words : UInt16
   ptr_words : UInt16
 }
 
+///|
 pub struct ListPointer {
   offset : Int
   element_size : ListElementKind
   size : UInt
 }
 
+///|
 pub struct FarPointer {
   offset : UInt
   segment_id : UInt
   two_word : Bool
 }
 
+///|
 pub struct CapabilityPointer {
   index : UInt
 }
 
+///|
 pub enum ParsedPointer {
   Struct(StructPointer)
   List(ListPointer)
@@ -40,7 +45,6 @@ pub enum ParsedPointer {
 ///|
 pub fn parse_pointer(word : UInt) -> ParsedPointer {
   let kind = word & 0x3
-  
   match kind {
     0 => {
       let offset_int = ((word >> 2) & 0x3fffffff).reinterpret_as_int()
@@ -51,12 +55,7 @@ pub fn parse_pointer(word : UInt) -> ParsedPointer {
       }
       let data_words = ((word >> 32) & 0xffff).to_uint16()
       let ptr_words = ((word >> 48) & 0xffff).to_uint16()
-      
-      ParsedPointer::Struct(StructPointer::{ 
-        offset: offset,
-        data_words: data_words,
-        ptr_words: ptr_words
-      })
+      ParsedPointer::Struct(StructPointer::{ offset, data_words, ptr_words })
     }
     1 => {
       let offset_int = ((word >> 2) & 0x3fffffff).reinterpret_as_int()
@@ -67,32 +66,21 @@ pub fn parse_pointer(word : UInt) -> ParsedPointer {
       }
       let element_size = (word >> 32) & 0x7
       let size = (word >> 35) & 0x1fffffff
-      
       let kind = element_size_to_kind(element_size)
-      ParsedPointer::List(ListPointer::{
-        offset: offset,
-        element_size: kind,
-        size: size
-      })
+      ParsedPointer::List(ListPointer::{ offset, element_size: kind, size })
     }
     2 => {
       let two_word_uint = (word >> 2) & 0x1
       let two_word = two_word_uint != 0
       let offset = (word >> 3) & 0x1fffffff
       let segment_id = word >> 32
-      
-      ParsedPointer::Far(FarPointer::{
-        offset: offset,
-        segment_id: segment_id,
-        two_word: two_word
-      })
+      ParsedPointer::Far(FarPointer::{ offset, segment_id, two_word })
     }
     3 => {
       let kind = (word >> 2) & 0x3fffffff
-      
       if kind == 0 {
         let index = word >> 32
-        ParsedPointer::Capability(CapabilityPointer::{ index: index })
+        ParsedPointer::Capability(CapabilityPointer::{ index, })
       } else {
         ParsedPointer::Other
       }
@@ -101,6 +89,7 @@ pub fn parse_pointer(word : UInt) -> ParsedPointer {
   }
 }
 
+///|
 pub fn element_size_to_kind(size : UInt) -> ListElementKind {
   if size == 0 {
     ListElementKind::Void
@@ -121,6 +110,7 @@ pub fn element_size_to_kind(size : UInt) -> ListElementKind {
   }
 }
 
+///|
 pub fn kind_to_element_size(kind : ListElementKind) -> UInt {
   match kind {
     ListElementKind::Void => 0
@@ -134,25 +124,31 @@ pub fn kind_to_element_size(kind : ListElementKind) -> UInt {
   }
 }
 
-pub fn encode_struct_pointer(offset : Int, data_words : UInt16, ptr_words : UInt16) -> UInt {
+///|
+pub fn encode_struct_pointer(
+  offset : Int,
+  data_words : UInt16,
+  ptr_words : UInt16,
+) -> UInt {
   let offset_uint = offset.to_uint64() & 0x3fffffff
   let data_uint = data_words.to_uint64() & 0xffff
   let ptr_uint = ptr_words.to_uint64() & 0xffff
-  
   let offset_part = offset_uint.to_uint()
   let data_part = (data_uint << 32).to_uint()
   let ptr_part = (ptr_uint << 48).to_uint()
-  
   offset_part | data_part | ptr_part
 }
 
-pub fn encode_list_pointer(offset : Int, kind : ListElementKind, size : UInt) -> UInt {
+///|
+pub fn encode_list_pointer(
+  offset : Int,
+  kind : ListElementKind,
+  size : UInt,
+) -> UInt {
   let offset_uint = offset.to_uint64() & 0x3fffffff
-  
   let offset_part = offset_uint.to_uint()
   let size_word = size & 0x1fffffff
   let kind_word = kind_to_element_size(kind)
-  
   let one : UInt = 1
   one | (offset_part << 2) | (kind_word << 32) | (size_word << 35)
 }

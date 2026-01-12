@@ -19,16 +19,19 @@ pub enum CapValue {
   List(CapList)
 } derive(ToJson, Show)
 
+///|
 pub struct CapStruct {
   data : BytesView
   pointers : Array[CapValue]
 } derive(ToJson, Show)
 
+///|
 pub struct CapList {
   element_type : ListElementKind
   values : Array[CapValue]
 } derive(ToJson, Show)
 
+///|
 pub enum ListElementKind {
   Void
   Bit1

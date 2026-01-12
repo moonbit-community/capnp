@@ -1,0 +1,175 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "peter-jerry-ye/capnp"
+
+import(
+  "moonbitlang/core/buffer"
+)
+
+// Values
+pub fn element_size_to_kind(UInt) -> ListElementKind
+
+pub fn encode_list_pointer(Int, ListElementKind, UInt) -> UInt
+
+pub fn encode_message(Message) -> Bytes
+
+pub fn encode_struct_pointer(Int, UInt16, UInt16) -> UInt
+
+pub fn kind_to_element_size(ListElementKind) -> UInt
+
+pub fn parse_message(BytesView) -> Result[Message, CapnpError]
+
+pub fn parse_pointer(UInt) -> ParsedPointer
+
+pub fn read_bool(BytesView, Int) -> Bool
+
+pub fn read_float32(BytesView, Int) -> Float
+
+pub fn read_float64(BytesView, Int) -> Double
+
+pub fn read_int16(BytesView, Int) -> Int16
+
+pub fn read_int32(BytesView, Int) -> Int
+
+pub fn read_int64(BytesView, Int) -> Int64
+
+pub fn read_int8(BytesView, Int) -> Int16
+
+pub fn read_pointer(BytesView, Int) -> UInt
+
+pub fn read_uint16(BytesView, Int) -> UInt16
+
+pub fn read_uint32(BytesView, Int) -> UInt
+
+pub fn read_uint64(BytesView, Int) -> UInt64
+
+pub fn read_uint8(BytesView, Int) -> Byte
+
+pub fn write_bytesview(@buffer.Buffer, BytesView) -> Unit
+
+pub fn write_uint32(@buffer.Buffer, UInt) -> Unit
+
+pub fn write_uint8(@buffer.Buffer, Int) -> Unit
+
+// Errors
+
+// Types and methods
+pub struct CapList {
+  element_type : ListElementKind
+  values : Array[CapValue]
+}
+pub impl Show for CapList
+pub impl ToJson for CapList
+
+pub struct CapStruct {
+  data : BytesView
+  pointers : Array[CapValue]
+}
+pub impl Show for CapStruct
+pub impl ToJson for CapStruct
+
+pub enum CapValue {
+  Void
+  Bool(Bool)
+  Int8(Int16)
+  Int16(Int16)
+  Int32(Int)
+  Int64(Int64)
+  UInt8(Byte)
+  UInt16(UInt16)
+  UInt32(UInt)
+  UInt64(UInt64)
+  Float32(Float)
+  Float64(Double)
+  Text(String)
+  Data(Bytes)
+  Enum(UInt16)
+  Struct(CapStruct)
+  List(CapList)
+}
+pub impl Show for CapValue
+pub impl ToJson for CapValue
+
+pub struct CapabilityPointer {
+  index : UInt
+}
+
+pub enum CapnpError {
+  Message(String)
+  PointerOutOfBounds(Int, Int)
+  InvalidPointerKind(UInt)
+  InvalidData(String)
+}
+pub fn CapnpError::to_string(Self) -> String
+
+pub struct Decoder {
+  message : Message
+  current_segment : UInt
+  traversal_limit : Int
+  traversed : Int
+}
+pub fn Decoder::decode_list(Self, ListPointer, Segment) -> Result[CapValue, CapnpError]
+pub fn Decoder::decode_root(Self) -> Result[CapValue, CapnpError]
+pub fn Decoder::decode_struct(Self, StructPointer, Segment) -> Result[CapValue, CapnpError]
+pub fn Decoder::new(Message) -> Self
+
+pub struct FarPointer {
+  offset : UInt
+  segment_id : UInt
+  two_word : Bool
+}
+
+pub enum ListElementKind {
+  Void
+  Bit1
+  Byte1
+  Byte2
+  Byte4
+  Byte8
+  Pointer
+  Composite
+}
+pub impl Show for ListElementKind
+pub impl ToJson for ListElementKind
+
+pub struct ListPointer {
+  offset : Int
+  element_size : ListElementKind
+  size : UInt
+}
+
+pub struct Message {
+  segments : Array[Segment]
+}
+
+pub enum ParsedPointer {
+  Struct(StructPointer)
+  List(ListPointer)
+  Far(FarPointer)
+  Capability(CapabilityPointer)
+  Other
+}
+
+pub enum PointerKind {
+  Struct
+  List
+  Far
+  Capability
+  Other
+}
+
+pub struct Segment {
+  id : UInt
+  data : BytesView
+}
+
+pub struct StructPointer {
+  offset : Int
+  data_words : UInt16
+  ptr_words : UInt16
+}
+
+// Type aliases
+pub type SegmentResult = Result[Message, CapnpError]
+
+// Traits
+
