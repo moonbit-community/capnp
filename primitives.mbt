@@ -8,7 +8,7 @@ pub fn read_bool(data : BytesView, bit_offset : Int) -> Bool {
 
 ///|
 pub fn read_int8(data : BytesView, offset : Int) -> Int16 {
-  data[offset].to_int16()
+  Int16::from_byte(data[offset])
 }
 
 ///|

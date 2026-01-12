@@ -1,5 +1,5 @@
 ///|
-pub enum CapnpError {
+pub suberror CapnpError {
   Message(String)
   PointerOutOfBounds(Int, Int)
   InvalidPointerKind(UInt)

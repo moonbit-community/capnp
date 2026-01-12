@@ -17,23 +17,23 @@ pub fn Decoder::new(message : Message) -> Decoder {
 }
 
 ///|
-pub fn Decoder::decode_root(self : Decoder) -> Result[CapValue, CapnpError] {
+pub fn Decoder::decode_root(self : Decoder) -> CapValue raise CapnpError {
   if self.message.segments.length() == 0 {
-    return Err(CapnpError::Message("Message has no segments"))
+    raise CapnpError::Message("Message has no segments")
   }
   let first_segment = self.message.segments[0]
   if first_segment.data.length() < 8 {
-    return Err(CapnpError::Message("First segment too small for root pointer"))
+    raise CapnpError::Message("First segment too small for root pointer")
   }
   let pointer_word = read_pointer(first_segment.data, 0)
   if pointer_word == 0 {
-    return Ok(CapValue::Void)
+    return CapValue::Void
   }
   let parsed = parse_pointer(pointer_word)
   match parsed {
     ParsedPointer::Struct(ptr) => self.decode_struct(ptr, first_segment)
     ParsedPointer::List(ptr) => self.decode_list(ptr, first_segment)
-    _ => Err(CapnpError::InvalidPointerKind(pointer_word & 0x3))
+    _ => raise CapnpError::InvalidPointerKind(pointer_word & 0x3)
   }
 }
 
@@ -42,7 +42,7 @@ pub fn Decoder::decode_struct(
   self : Decoder,
   ptr : StructPointer,
   segment : Segment,
-) -> Result[CapValue, CapnpError] {
+) -> CapValue raise CapnpError {
   let ptr_offset_words = ptr.offset
   let ptr_offset_bytes = ptr_offset_words * 8
   let data_start = 8 + ptr_offset_bytes
@@ -51,11 +51,9 @@ pub fn Decoder::decode_struct(
   let data_size_bytes = data_size_words * 8
   let ptr_size_bytes = ptr_size_words * 8
   if data_start + data_size_bytes + ptr_size_bytes > segment.data.length() {
-    return Err(
-      CapnpError::PointerOutOfBounds(
-        data_start + data_size_bytes + ptr_size_bytes,
-        segment.data.length(),
-      ),
+    raise CapnpError::PointerOutOfBounds(
+      data_start + data_size_bytes + ptr_size_bytes,
+      segment.data.length(),
     )
   }
   let data_section = segment.data[data_start:data_start + data_size_bytes]
@@ -67,19 +65,13 @@ pub fn Decoder::decode_struct(
     let parsed = parse_pointer(pointer_word)
     match parsed {
       ParsedPointer::Struct(sptr) =>
-        match self.decode_struct(sptr, segment) {
-          Ok(val) => pointers.push(val)
-          Err(e) => return Err(e)
-        }
+        pointers.push(self.decode_struct(sptr, segment))
       ParsedPointer::List(lptr) =>
-        match self.decode_list(lptr, segment) {
-          Ok(val) => pointers.push(val)
-          Err(e) => return Err(e)
-        }
+        pointers.push(self.decode_list(lptr, segment))
       _ => pointers.push(CapValue::Void)
     }
   }
-  Ok(CapValue::Struct(CapStruct::{ data: data_section, pointers }))
+  CapValue::Struct(CapStruct::{ data: data_section, pointers })
 }
 
 ///|
@@ -87,7 +79,7 @@ pub fn Decoder::decode_list(
   self : Decoder,
   ptr : ListPointer,
   segment : Segment,
-) -> Result[CapValue, CapnpError] {
+) -> CapValue raise CapnpError {
   let ptr_offset_words = ptr.offset
   let ptr_offset_bytes = ptr_offset_words * 8
   let data_start = 8 + ptr_offset_bytes
@@ -95,29 +87,39 @@ pub fn Decoder::decode_list(
     ListElementKind::Byte1 => {
       let count = ptr.size.to_int()
       if data_start + count > segment.data.length() {
-        return Err(
-          CapnpError::PointerOutOfBounds(
-            data_start + count,
-            segment.data.length(),
-          ),
+        raise CapnpError::PointerOutOfBounds(
+          data_start + count,
+          segment.data.length(),
         )
       }
       let values = Array::new()
       for i = 0; i < count; i = i + 1 {
         values.push(CapValue::UInt8(segment.data[data_start + i]))
       }
-      Ok(
-        CapValue::List(CapList::{ element_type: ListElementKind::Byte1, values }),
-      )
+      CapValue::List(CapList::{ element_type: ListElementKind::Byte1, values })
+    }
+    ListElementKind::Byte2 => {
+      let count = ptr.size.to_int()
+      if data_start + count * 2 > segment.data.length() {
+        raise CapnpError::PointerOutOfBounds(
+          data_start + count * 2,
+          segment.data.length(),
+        )
+      }
+      let values = Array::new()
+      for i = 0; i < count; i = i + 1 {
+        let offset = data_start + i * 2
+        let val = read_int16(segment.data, offset)
+        values.push(CapValue::Int16(val))
+      }
+      CapValue::List(CapList::{ element_type: ListElementKind::Byte2, values })
     }
     ListElementKind::Byte4 => {
       let count = ptr.size.to_int()
       if data_start + count * 4 > segment.data.length() {
-        return Err(
-          CapnpError::PointerOutOfBounds(
-            data_start + count * 4,
-            segment.data.length(),
-          ),
+        raise CapnpError::PointerOutOfBounds(
+          data_start + count * 4,
+          segment.data.length(),
         )
       }
       let values = Array::new()
@@ -126,18 +128,14 @@ pub fn Decoder::decode_list(
         let val = read_int32(segment.data, offset)
         values.push(CapValue::Int32(val))
       }
-      Ok(
-        CapValue::List(CapList::{ element_type: ListElementKind::Byte4, values }),
-      )
+      CapValue::List(CapList::{ element_type: ListElementKind::Byte4, values })
     }
     ListElementKind::Byte8 => {
       let count = ptr.size.to_int()
       if data_start + count * 8 > segment.data.length() {
-        return Err(
-          CapnpError::PointerOutOfBounds(
-            data_start + count * 8,
-            segment.data.length(),
-          ),
+        raise CapnpError::PointerOutOfBounds(
+          data_start + count * 8,
+          segment.data.length(),
         )
       }
       let values = Array::new()
@@ -146,10 +144,8 @@ pub fn Decoder::decode_list(
         let val = read_int64(segment.data, offset)
         values.push(CapValue::Int64(val))
       }
-      Ok(
-        CapValue::List(CapList::{ element_type: ListElementKind::Byte8, values }),
-      )
+      CapValue::List(CapList::{ element_type: ListElementKind::Byte8, values })
     }
-    _ => Err(CapnpError::Message("List element type not yet implemented"))
+    _ => raise CapnpError::Message("List element type not yet implemented")
   }
 }

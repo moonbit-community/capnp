@@ -5,16 +5,8 @@ test "decode_primitives" {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
   ])
-  let result = parse_message(data)
-  match result {
-    Ok(msg) => {
-      let decoder = Decoder::new(msg)
-      let root = Decoder::decode_root(decoder)
-      match root {
-        Ok(val) => @json.inspect(val, content="Void")
-        Err(e) => inspect(CapnpError::to_string(e))
-      }
-    }
-    Err(e) => inspect(CapnpError::to_string(e))
-  }
+  let msg = parse_message(data)
+  let decoder = Decoder::new(msg)
+  let val = Decoder::decode_root(decoder)
+  @json.inspect(val, content="Void")
 }
