@@ -21,7 +21,7 @@ pub enum CapValue {
 
 pub struct CapStruct {
   data : BytesView
-  pointers : ArrayView[CapValue]
+  pointers : Array[CapValue]
 }
 
 pub struct CapList {
