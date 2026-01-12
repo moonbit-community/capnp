@@ -13,7 +13,9 @@ async test "decode_primitives" {
     "float32Field": 3.14159,
     "float64Field": 3.141592653589793,
   }
-  let binary = json2bin(json, "test/schemas/capnp_e2e_test.capnp", "AllPrimitives")
+  let binary = json2bin(
+    json, "test/schemas/capnp_e2e_test.capnp", "AllPrimitives",
+  )
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
   let val = Decoder::decode_root(decoder)
@@ -40,10 +42,7 @@ async fn json2bin(message : Json, schema : String, type_ : String) -> Bytes {
 
 ///|
 async test "decode_struct" {
-  let json : Json = {
-    "name": "test string",
-    "value": 123456,
-  }
+  let json : Json = { "name": "test string", "value": 123456 }
   let binary = json2bin(json, "test/schemas/capnp_e2e_test.capnp", "Simple")
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
@@ -68,9 +67,7 @@ async test "decode_from_file_list" {
 
 ///|
 test "reader_bit_patterns" {
-  let data = Bytes::from_array([
-    0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08,
-  ])
+  let data = Bytes::from_array([0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08])
   let reader = Reader::from_bytes(data)
   let (byte1, reader1) = Reader::read_u8(reader)
   let (byte2, reader2) = Reader::read_u8(reader1)
