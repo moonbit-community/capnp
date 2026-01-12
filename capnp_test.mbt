@@ -1,15 +1,24 @@
-///|
-test "fib" {
-  let array = [1, 2, 3, 4, 5].map((x) => x)
-
-  // `inspect` is used to check the output of the function
-  // Just write `inspect(value)` and execute `moon test --update`
-  // to update the expected output, and verify them afterwards
-  inspect(array, content="[1, 2, 3, 4, 5]")
-}
-
-///|
-test "sum" {
-  let array = [1, 2, 3, 4, 5]
-  inspect(array.fold(init=0, (a, b) => a + b), content="15")
+test "decode_primitives" {
+  let data = @bytes.from_array([0x00, 0x00, 0x00, 0x01, 0x03, 0x00, 0x02, 0x00])
+  
+  let result = parse_message(data)
+  
+  match result {
+    Ok(msg) => {
+      let decoder = Decoder::new(msg)
+      let root = Decoder::decode_root(decoder)
+      
+      match root {
+        Ok(val) => {
+          @json.inspect(val)
+        }
+        Err(e) => {
+          inspect(CapnpError::to_string(e))
+        }
+      }
+    }
+    Err(e) => {
+      inspect(CapnpError::to_string(e))
+    }
+  }
 }

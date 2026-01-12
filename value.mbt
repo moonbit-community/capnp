@@ -17,17 +17,17 @@ pub enum CapValue {
   Enum(UInt16)
   Struct(CapStruct)
   List(CapList)
-}
+} derive(ToJson, Show)
 
 pub struct CapStruct {
   data : BytesView
   pointers : Array[CapValue]
-}
+} derive(ToJson, Show)
 
 pub struct CapList {
   element_type : ListElementKind
   values : Array[CapValue]
-}
+} derive(ToJson, Show)
 
 pub enum ListElementKind {
   Void
@@ -38,4 +38,4 @@ pub enum ListElementKind {
   Byte8
   Pointer
   Composite
-}
+} derive(ToJson, Show)
