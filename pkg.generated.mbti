@@ -157,6 +157,27 @@ pub enum PointerKind {
   Other
 }
 
+pub struct Reader {
+  data : BytesView
+  position : Int
+  length : Int
+}
+pub fn Reader::new(BytesView) -> Self
+pub fn Reader::position(Self) -> Int
+pub fn Reader::read_bool_bit(Self, Int) -> Bool raise CapnpError
+pub fn Reader::read_i16_le(Self) -> (Int, Self) raise CapnpError
+pub fn Reader::read_i32_le(Self) -> (Int, Self) raise CapnpError
+pub fn Reader::read_i64_le(Self) -> (Int64, Self) raise CapnpError
+pub fn Reader::read_pointer(Self) -> (UInt, Self) raise CapnpError
+pub fn Reader::read_u16_le(Self) -> (UInt, Self) raise CapnpError
+pub fn Reader::read_u32_le(Self) -> (UInt, Self) raise CapnpError
+pub fn Reader::read_u64_le(Self) -> (UInt64, Self) raise CapnpError
+pub fn Reader::read_u8(Self) -> (UInt, Self) raise CapnpError
+pub fn Reader::remaining(Self) -> Int
+pub fn Reader::skip(Self, Int) -> Self
+pub fn Reader::slice_and_advance(Self, Int) -> (BytesView, Self)
+pub fn Reader::with_position(Self, Int) -> Self
+
 pub struct Segment {
   id : UInt
   data : BytesView
