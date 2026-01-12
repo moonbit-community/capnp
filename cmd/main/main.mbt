@@ -1,4 +1,4 @@
 ///|
 fn main {
-  println(@lib.fib(10))
+  println("Cap'n Proto Encoder/Decoder")
 }
