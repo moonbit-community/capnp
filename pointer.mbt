@@ -29,17 +29,6 @@ pub struct CapabilityPointer {
   index : UInt
 }
 
-pub enum ListElementKind {
-  Void
-  Bit1
-  Byte1
-  Byte2
-  Byte4
-  Byte8
-  Pointer
-  Composite
-}
-
 pub enum ParsedPointer {
   Struct(StructPointer)
   List(ListPointer)
