@@ -1,0 +1,5 @@
+{
+  "foo": true,
+  "bar": -1000,
+  "baz": "test enum"
+}

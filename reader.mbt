@@ -11,6 +11,11 @@ pub fn Reader::new(data : BytesView) -> Reader {
 }
 
 ///|
+pub fn Reader::from_bytes(data : Bytes) -> Reader {
+  Reader::{ data: data[0:data.length()], position: 0, length: data.length() }
+}
+
+///|
 pub fn Reader::position(self : Reader) -> Int {
   self.position
 }
