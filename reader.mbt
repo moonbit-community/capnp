@@ -73,9 +73,9 @@ pub fn Reader::read_u16_le(self : Reader) -> (UInt, Reader) raise CapnpError {
   }
   let view = self.data[self.position:self.position + 2]
   match view {
-    [u8le(low), u8le(high)] =>
+    [u16le(v)] =>
       (
-        low.to_uint64().to_uint() | (high.to_uint64().to_uint() << 8),
+        v,
         Reader::{
           data: self.data,
           position: self.position + 2,
@@ -93,9 +93,9 @@ pub fn Reader::read_i16_le(self : Reader) -> (Int, Reader) raise CapnpError {
   }
   let view = self.data[self.position:self.position + 2]
   match view {
-    [u8le(low), u8le(high)] =>
+    [i16le(v)] =>
       (
-        low.to_int() | (high.to_int() << 8),
+        v,
         Reader::{
           data: self.data,
           position: self.position + 2,
@@ -113,12 +113,9 @@ pub fn Reader::read_u32_le(self : Reader) -> (UInt, Reader) raise CapnpError {
   }
   let view = self.data[self.position:self.position + 4]
   match view {
-    [u8le(b0), u8le(b1), u8le(b2), u8le(b3)] =>
+    [u32le(v)] =>
       (
-        b0.to_uint64().to_uint() |
-        (b1.to_uint64().to_uint() << 8) |
-        (b2.to_uint64().to_uint() << 16) |
-        (b3.to_uint64().to_uint() << 24),
+        v,
         Reader::{
           data: self.data,
           position: self.position + 4,
@@ -136,12 +133,9 @@ pub fn Reader::read_i32_le(self : Reader) -> (Int, Reader) raise CapnpError {
   }
   let view = self.data[self.position:self.position + 4]
   match view {
-    [u8le(b0), u8le(b1), u8le(b2), u8le(b3)] =>
+    [i32le(v)] =>
       (
-        b0.to_int() |
-        (b1.to_int() << 8) |
-        (b2.to_int() << 16) |
-        (b3.to_int() << 24),
+        v,
         Reader::{
           data: self.data,
           position: self.position + 4,
@@ -159,25 +153,9 @@ pub fn Reader::read_u64_le(self : Reader) -> (UInt64, Reader) raise CapnpError {
   }
   let view = self.data[self.position:self.position + 8]
   match view {
-    [
-      u8le(b0),
-      u8le(b1),
-      u8le(b2),
-      u8le(b3),
-      u8le(b4),
-      u8le(b5),
-      u8le(b6),
-      u8le(b7),
-    ] =>
+    [u64le(v)] =>
       (
-        b0.to_uint64() |
-        (b1.to_uint64() << 8) |
-        (b2.to_uint64() << 16) |
-        (b3.to_uint64() << 24) |
-        (b4.to_uint64() << 32) |
-        (b5.to_uint64() << 40) |
-        (b6.to_uint64() << 48) |
-        (b7.to_uint64() << 56),
+        v,
         Reader::{
           data: self.data,
           position: self.position + 8,
@@ -195,25 +173,9 @@ pub fn Reader::read_i64_le(self : Reader) -> (Int64, Reader) raise CapnpError {
   }
   let view = self.data[self.position:self.position + 8]
   match view {
-    [
-      u8le(b0),
-      u8le(b1),
-      u8le(b2),
-      u8le(b3),
-      u8le(b4),
-      u8le(b5),
-      u8le(b6),
-      u8le(b7),
-    ] =>
+    [i64le(v)] =>
       (
-        b0.to_int64() |
-        (b1.to_int64() << 8) |
-        (b2.to_int64() << 16) |
-        (b3.to_int64() << 24) |
-        (b4.to_int64() << 32) |
-        (b5.to_int64() << 40) |
-        (b6.to_int64() << 48) |
-        (b7.to_int64() << 56),
+        v,
         Reader::{
           data: self.data,
           position: self.position + 8,
