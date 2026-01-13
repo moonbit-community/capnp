@@ -100,7 +100,7 @@ pub fn Reader::read_i16_le(self : Reader) -> (Int, Reader) raise CapnpError {
   match view {
     [u8le(low), u8le(high)] =>
       (
-        low.to_int() | (high.to_int() << 8),
+        low.reinterpret_as_int() | (high.reinterpret_as_int() << 8),
         Reader::{
           data: self.data,
           position: self.position + 2,

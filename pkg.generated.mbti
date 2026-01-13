@@ -162,6 +162,7 @@ pub struct Reader {
   position : Int
   length : Int
 }
+pub fn Reader::from_bytes(Bytes) -> Self
 pub fn Reader::new(BytesView) -> Self
 pub fn Reader::position(Self) -> Int
 pub fn Reader::read_bool_bit(Self, Int) -> Bool raise CapnpError

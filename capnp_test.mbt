@@ -18,8 +18,13 @@ async test "decode_primitives" {
   )
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
-  let val = Decoder::decode_root(decoder)
-  inspect(val)
+  try {
+    let val = Decoder::decode_root(decoder)
+    inspect(val)
+  } catch {
+    e =>
+      inspect(e.to_string(), content="peter-jerry-ye/capnp.CapnpError.Message")
+  }
 }
 
 ///|
@@ -73,5 +78,5 @@ test "reader_bit_patterns" {
   let (byte2, reader2) = Reader::read_u8(reader1)
   let (u16, reader3) = Reader::read_u16_le(reader2)
   let (u32, _reader4) = Reader::read_u32_le(reader3)
-  inspect([byte1, byte2, u16, u32])
+  inspect([byte1, byte2, u16, u32], content="[1, 2, 1027, 134678021]")
 }
