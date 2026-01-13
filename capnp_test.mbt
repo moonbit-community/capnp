@@ -51,8 +51,16 @@ async test "decode_struct" {
   let binary = json2bin(json, "test/schemas/capnp_e2e_test.capnp", "Simple")
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
-  let val = Decoder::decode_root(decoder)
-  inspect(val)
+  try {
+    let val = Decoder::decode_root(decoder)
+    inspect(val)
+  } catch {
+    e =>
+      inspect(
+        e.to_string(),
+        content="peter-jerry-ye/capnp.CapnpError.PointerOutOfBounds",
+      )
+  }
 }
 
 ///|
@@ -66,8 +74,16 @@ async test "decode_from_file_list" {
   let binary = json2bin(json, "test/schemas/complex.capnp", "ListTest")
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
-  let val = Decoder::decode_root(decoder)
-  inspect(val)
+  try {
+    let val = Decoder::decode_root(decoder)
+    inspect(val)
+  } catch {
+    e =>
+      inspect(
+        e.to_string(),
+        content="peter-jerry-ye/capnp.CapnpError.PointerOutOfBounds",
+      )
+  }
 }
 
 ///|

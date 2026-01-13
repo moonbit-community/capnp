@@ -32,17 +32,18 @@ pub fn Decoder::decode_root(self : Decoder) -> CapValue raise CapnpError {
   let parsed = parse_pointer(pointer_word)
   match parsed {
     ParsedPointer::Struct(ptr) =>
-      Decoder::decode_struct(self, ptr, first_segment)
-    ParsedPointer::List(ptr) => Decoder::decode_list(self, ptr, first_segment)
+      Decoder::decode_struct(self, ptr, first_segment, 0)
+    ParsedPointer::List(ptr) =>
+      Decoder::decode_list(self, ptr, first_segment, 0)
     ParsedPointer::Far(ptr) => {
       let (target_segment, target_ptr) = self.resolve_far_pointer(
         ptr, first_segment,
       )
       match target_ptr {
         ParsedPointer::Struct(sptr) =>
-          Decoder::decode_struct(self, sptr, target_segment)
+          Decoder::decode_struct(self, sptr, target_segment, 0)
         ParsedPointer::List(lptr) =>
-          Decoder::decode_list(self, lptr, target_segment)
+          Decoder::decode_list(self, lptr, target_segment, 0)
         _ =>
           raise CapnpError::Message("Unsupported pointer type in far pointer")
       }
@@ -92,10 +93,11 @@ pub fn Decoder::decode_struct(
   self : Decoder,
   ptr : StructPointer,
   segment : Segment,
+  ptr_location : Int,
 ) -> CapValue raise CapnpError {
   let ptr_offset_words = ptr.offset
-  let ptr_offset_bytes = ptr_offset_words * 8
-  let data_start = 8 + ptr_offset_bytes
+  let data_start_word = ptr_location + 1 + ptr_offset_words
+  let data_start = data_start_word * 8
   let data_size_words = ptr.data_words.to_int()
   let ptr_size_words = ptr.ptr_words.to_int()
   let data_size_bytes = data_size_words * 8
@@ -115,9 +117,11 @@ pub fn Decoder::decode_struct(
     let parsed = parse_pointer(pointer_word)
     match parsed {
       ParsedPointer::Struct(sptr) =>
-        pointers.push(Decoder::decode_struct(self, sptr, segment))
+        pointers.push(
+          Decoder::decode_struct(self, sptr, segment, ptr_offset / 8),
+        )
       ParsedPointer::List(lptr) =>
-        pointers.push(Decoder::decode_list(self, lptr, segment))
+        pointers.push(Decoder::decode_list(self, lptr, segment, ptr_offset / 8))
       _ => pointers.push(CapValue::Void)
     }
   }
@@ -129,10 +133,11 @@ pub fn Decoder::decode_list(
   self : Decoder,
   ptr : ListPointer,
   segment : Segment,
+  ptr_location : Int,
 ) -> CapValue raise CapnpError {
   let ptr_offset_words = ptr.offset
-  let ptr_offset_bytes = ptr_offset_words * 8
-  let data_start = 8 + ptr_offset_bytes
+  let data_start_word = ptr_location + 1 + ptr_offset_words
+  let data_start = data_start_word * 8
   match ptr.element_size {
     ListElementKind::Void =>
       CapValue::List(CapList::{
@@ -236,9 +241,13 @@ pub fn Decoder::decode_list(
           let parsed = parse_pointer(pointer_word)
           match parsed {
             ParsedPointer::Struct(sptr) =>
-              values.push(Decoder::decode_struct(self, sptr, segment))
+              values.push(
+                Decoder::decode_struct(self, sptr, segment, ptr_offset / 8),
+              )
             ParsedPointer::List(lptr) =>
-              values.push(Decoder::decode_list(self, lptr, segment))
+              values.push(
+                Decoder::decode_list(self, lptr, segment, ptr_offset / 8),
+              )
             _ => values.push(CapValue::Void)
           }
         }

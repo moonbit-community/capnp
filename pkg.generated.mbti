@@ -106,9 +106,9 @@ pub struct Decoder {
   traversal_limit : Int
   traversed : Int
 }
-pub fn Decoder::decode_list(Self, ListPointer, Segment) -> CapValue raise CapnpError
+pub fn Decoder::decode_list(Self, ListPointer, Segment, Int) -> CapValue raise CapnpError
 pub fn Decoder::decode_root(Self) -> CapValue raise CapnpError
-pub fn Decoder::decode_struct(Self, StructPointer, Segment) -> CapValue raise CapnpError
+pub fn Decoder::decode_struct(Self, StructPointer, Segment, Int) -> CapValue raise CapnpError
 pub fn Decoder::new(Message) -> Self
 pub fn Decoder::resolve_far_pointer(Self, FarPointer, Segment) -> (Segment, ParsedPointer) raise CapnpError
 
