@@ -1,0 +1,12 @@
+{
+  "import": [
+    {
+      "path": "peter-jerry-ye/capnp",
+      "alias": "capnp"
+    }
+  ],
+  "test-import": [
+    "moonbitlang/async",
+    "moonbitlang/async/process"
+  ]
+}

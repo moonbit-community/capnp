@@ -59,8 +59,8 @@ class TestFixture:
         )
         b64_data = encode_to_base64(binary)
 
-        # Use base64 as single line (splitting causes parsing issues)
-        b64_str = f'"{b64_data}"'
+        # Escape base64 correctly for MoonBit string literal
+        b64_str = '"' + b64_data + '"'
 
         # Generate the test code
         test_code = f'''///|

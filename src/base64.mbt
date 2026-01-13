@@ -66,19 +66,6 @@ fn decode_char(c : UInt16, alphabet : String) -> Int {
   if c == 61 {
     64
   } else {
-    find_char_in_alphabet(c, alphabet)
+    alphabet[c.to_int()].to_int() - 65
   }
-}
-
-///|
-fn find_char_in_alphabet(c : UInt16, alphabet : String) -> Int {
-  let len_uint = alphabet.length()
-  let mut i_uint : UInt16 = 0
-  while i_uint < len_uint {
-    if alphabet[i_uint] == c {
-      return i_uint.to_int()
-    }
-    i_uint = i_uint + 1
-  }
-  0
 }
