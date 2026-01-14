@@ -6,10 +6,13 @@
 /// ===========================================
 /// SIMPLE TESTS
 /// ===========================================
+
 ///|
 /// Test all primitive types with boundary values
 test "primitives_all_types" {
-  let binary = base64_decode("AAAAAAcAAAAAAAAABgAAAAHWGPxgef7/ABz0q/3/////AP//////////////////0A9JQAAAAAAYLURU+yEJQA==")
+  let binary = base64_decode(
+    "AAAAAAcAAAAAAAAABgAAAAHWGPxgef7/ABz0q/3/////AP//////////////////0A9JQAAAAAAYLURU+yEJQA==",
+  )
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
   try {
@@ -23,7 +26,9 @@ test "primitives_all_types" {
 ///|
 /// Test simple struct with text and int64 fields
 test "simple_struct" {
-  let binary = base64_decode("AAAAAAUAAAAAAAAAAQABAEDiAQAAAAAAAQAAAGIAAAB0ZXN0IHN0cmluZwAAAAAA")
+  let binary = base64_decode(
+    "AAAAAAUAAAAAAAAAAQABAEDiAQAAAAAAAQAAAGIAAAB0ZXN0IHN0cmluZwAAAAAA",
+  )
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
   try {
@@ -37,7 +42,9 @@ test "simple_struct" {
 ///|
 /// Test all primitive types with zero values
 test "zero_values" {
-  let binary = base64_decode("AAAAAAcAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==")
+  let binary = base64_decode(
+    "AAAAAAcAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==",
+  )
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
   try {
@@ -52,10 +59,13 @@ test "zero_values" {
 /// ===========================================
 /// MIDDLE TESTS
 /// ===========================================
+
 ///|
 /// Test list of uint8 (byte1) elements
 test "list_of_uint8" {
-  let binary = base64_decode("AAAAAAYAAAAAAAAAAAAEAA0AAAAqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQIDBAUAAAA=")
+  let binary = base64_decode(
+    "AAAAAAYAAAAAAAAAAAAEAA0AAAAqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQIDBAUAAAA=",
+  )
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
   try {
@@ -69,7 +79,9 @@ test "list_of_uint8" {
 ///|
 /// Test list of int32 (byte4) elements
 test "list_of_int32" {
-  let binary = base64_decode("AAAAAAcAAAAAAAAAAAAEAAAAAAAAAAAACQAAABwAAAAAAAAAAAAAAAAAAAAAAAAACgAAABQAAAAeAAAAAAAAAA==")
+  let binary = base64_decode(
+    "AAAAAAcAAAAAAAAAAAAEAAAAAAAAAAAACQAAABwAAAAAAAAAAAAAAAAAAAAAAAAACgAAABQAAAAeAAAAAAAAAA==",
+  )
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
   try {
@@ -83,7 +95,9 @@ test "list_of_int32" {
 ///|
 /// Test list of Text (pointer) elements
 test "list_of_text" {
-  let binary = base64_decode("AAAAAAkAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAFAAAAFgAAAAAAAAAAAAAABQAAADIAAAAFAAAAMgAAAGhlbGxvAAAAd29ybGQAAAA=")
+  let binary = base64_decode(
+    "AAAAAAkAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAFAAAAFgAAAAAAAAAAAAAABQAAADIAAAAFAAAAMgAAAGhlbGxvAAAAd29ybGQAAAA=",
+  )
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
   try {
@@ -97,7 +111,9 @@ test "list_of_text" {
 ///|
 /// Test list of float64 (byte8) elements
 test "list_of_float64" {
-  let binary = base64_decode("AAAAAAgAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAdAAAAmpmZmZmZ8T+amZmZmZkBQGZmZmZmZgpA")
+  let binary = base64_decode(
+    "AAAAAAgAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAdAAAAmpmZmZmZ8T+amZmZmZkBQGZmZmZmZgpA",
+  )
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
   try {
@@ -111,7 +127,9 @@ test "list_of_float64" {
 ///|
 /// Test nested struct with enum field
 test "nested_struct" {
-  let binary = base64_decode("AAAAAAoAAAAAAAAAAQABAAEAAAAAAAAAAAAAAAIAAgAVzVsHAAAAAAAAAAAAQEVABQAAAGIAAAAJAAAAIgAAAG5lc3RlZCBuYW1lAAAAAAABAgMEAAAAAA==")
+  let binary = base64_decode(
+    "AAAAAAoAAAAAAAAAAQABAAEAAAAAAAAAAAAAAAIAAgAVzVsHAAAAAAAAAAAAQEVABQAAAGIAAAAJAAAAIgAAAG5lc3RlZCBuYW1lAAAAAAABAgMEAAAAAA==",
+  )
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
   try {
@@ -126,10 +144,13 @@ test "nested_struct" {
 /// ===========================================
 /// DIFFICULT TESTS
 /// ===========================================
+
 ///|
 /// Test empty lists of all element types
 test "empty_lists_all" {
-  let binary = base64_decode("AAAAAAUAAAAAAAAAAAAEAA0AAAACAAAACQAAAAQAAAAFAAAABgAAAAEAAAAFAAAA")
+  let binary = base64_decode(
+    "AAAAAAUAAAAAAAAAAAAEAA0AAAACAAAACQAAAAQAAAAFAAAABgAAAAEAAAAFAAAA",
+  )
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
   try {
@@ -143,7 +164,9 @@ test "empty_lists_all" {
 ///|
 /// Test single element lists
 test "single_element_lists" {
-  let binary = base64_decode("AAAAAAoAAAAAAAAAAAAEAA0AAAAKAAAADQAAAAwAAAANAAAADgAAABEAAAANAAAAKgAAAAAAAADnAwAAAAAAAAEAAAA6AAAAc2luZ2xlAACuR+F6FK7zPw==")
+  let binary = base64_decode(
+    "AAAAAAoAAAAAAAAAAAAEAA0AAAAKAAAADQAAAAwAAAANAAAADgAAABEAAAANAAAAKgAAAAAAAADnAwAAAAAAAAEAAAA6AAAAc2luZ2xlAACuR+F6FK7zPw==",
+  )
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
   try {
@@ -157,7 +180,9 @@ test "single_element_lists" {
 ///|
 /// Test Unicode strings including empty and multi-byte characters
 test "unicode_strings" {
-  let binary = base64_decode("AAAAABAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAFAAAAJgAAAAAAAAAAAAAADQAAAAoAAAANAAAAEgAAAA0AAABiAAAAEQAAALIAAAAAAAAAAAAAAGEAAAAAAAAAaGVsbG8gd29ybGQAAAAAAHVuaWNvZGU6IOS9oOWlveS4lueVjAAAAA==")
+  let binary = base64_decode(
+    "AAAAABAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAAFAAAAJgAAAAAAAAAAAAAADQAAAAoAAAANAAAAEgAAAA0AAABiAAAAEQAAALIAAAAAAAAAAAAAAGEAAAAAAAAAaGVsbG8gd29ybGQAAAAAAHVuaWNvZGU6IOS9oOWlveS4lueVjAAAAA==",
+  )
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
   try {
@@ -171,7 +196,9 @@ test "unicode_strings" {
 ///|
 /// Test boolean list (bit1) with mixed values
 test "bool_list_mixed" {
-  let binary = base64_decode("AAAAAAQAAAAAAAAAAQABAAEAAAAAAAAAAQAAAEEAAABNAAAAAAAAAA==")
+  let binary = base64_decode(
+    "AAAAAAQAAAAAAAAAAQABAAEAAAAAAAAAAQAAAEEAAABNAAAAAAAAAA==",
+  )
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
   try {
@@ -185,7 +212,9 @@ test "bool_list_mixed" {
 ///|
 /// Test large lists with 8-16 elements
 test "large_lists" {
-  let binary = base64_decode("AAAAACMAAAAAAAAAAAAEAA0AAACCAAAAEQAAAEQAAAAdAAAARgAAAFkAAABFAAAAAQIDBAUGBwgJCgsMDQ4PEGQAAADIAAAALAEAAJABAAD0AQAAWAIAALwCAAAgAwAAHQAAABIAAAAdAAAAEgAAAB0AAAASAAAAHQAAABIAAAAdAAAAEgAAAB0AAAASAAAAHQAAABIAAAAdAAAAEgAAAGEAAAAAAAAAYgAAAAAAAABjAAAAAAAAAGQAAAAAAAAAZQAAAAAAAABmAAAAAAAAAGcAAAAAAAAAaAAAAAAAAACamZmZmZnxP5qZmZmZmQFAZmZmZmZmCkCamZmZmZkRQAAAAAAAABZAZmZmZmZmGkDNzMzMzMweQJqZmZmZmSFA")
+  let binary = base64_decode(
+    "AAAAACMAAAAAAAAAAAAEAA0AAACCAAAAEQAAAEQAAAAdAAAARgAAAFkAAABFAAAAAQIDBAUGBwgJCgsMDQ4PEGQAAADIAAAALAEAAJABAAD0AQAAWAIAALwCAAAgAwAAHQAAABIAAAAdAAAAEgAAAB0AAAASAAAAHQAAABIAAAAdAAAAEgAAAB0AAAASAAAAHQAAABIAAAAdAAAAEgAAAGEAAAAAAAAAYgAAAAAAAABjAAAAAAAAAGQAAAAAAAAAZQAAAAAAAABmAAAAAAAAAGcAAAAAAAAAaAAAAAAAAACamZmZmZnxP5qZmZmZmQFAZmZmZmZmCkCamZmZmZkRQAAAAAAAABZAZmZmZmZmGkDNzMzMzMweQJqZmZmZmSFA",
+  )
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
   try {
@@ -199,7 +228,9 @@ test "large_lists" {
 ///|
 /// Test empty data blob and empty string
 test "empty_data_blob" {
-  let binary = base64_decode("AAAAAAYAAAAAAAAAAgACAAAAAAAAAAAAAAAAAAAAAAAFAAAACgAAAAUAAAACAAAAAAAAAAAAAAA=")
+  let binary = base64_decode(
+    "AAAAAAYAAAAAAAAAAgACAAAAAAAAAAAAAAAAAAAAAAAFAAAACgAAAAUAAAACAAAAAAAAAAAAAAA=",
+  )
   let msg = parse_message(binary)
   let decoder = Decoder::new(msg)
   try {
@@ -209,4 +240,3 @@ test "empty_data_blob" {
     e => inspect(e.to_string())
   }
 }
-
