@@ -10,11 +10,14 @@ pub struct Message {
 }
 
 ///|
-pub fn parse_message(data : BytesView) -> Message raise CapnpError {
+pub fn Message::parse(data : BytesView) -> Message raise CapnpError {
   if data.length() < 4 {
     raise CapnpError::Message("Message too short")
   }
   let segment_count = read_uint32(data, 0).reinterpret_as_int() + 1
+  if segment_count <= 0 {
+    raise CapnpError::Message("Invalid segment count")
+  }
   let mut offset = 4
   let segment_sizes = Array::make(segment_count, 0)
   for i = 0; i < segment_count; i = i + 1 {
@@ -25,63 +28,53 @@ pub fn parse_message(data : BytesView) -> Message raise CapnpError {
     segment_sizes[i] = size
     offset = offset + 4
   }
-  let padding = offset % 8
+  let rem = offset % 8
+  let padding = if rem == 0 { 0 } else { 8 - rem }
   offset = offset + padding
   let segments : Array[Segment] = []
   for i = 0; i < segment_count; i = i + 1 {
     let size = segment_sizes[i]
-    if offset + size * 8 > data.length() {
+    let byte_len = size * 8
+    if offset + byte_len > data.length() {
       raise CapnpError::Message("Incomplete segment data")
     }
-    let segment_data = data[offset:offset + size * 8]
+    let segment_data = data[offset:offset + byte_len]
     let segment_id = i.to_uint64().to_uint()
-    let seg = Segment::{ id: segment_id, data: segment_data }
-    segments.push(seg)
-    offset = offset + size * 8
+    segments.push(Segment::{ id: segment_id, data: segment_data })
+    offset = offset + byte_len
   }
   Message::{ segments, }
 }
 
 ///|
-pub fn encode_message(message : Message) -> Bytes {
-  let segment_count = message.segments.length()
-  let segment_count_uint = (segment_count - 1).to_uint64().to_uint()
+pub fn parse_message(data : BytesView) -> Message raise CapnpError {
+  Message::parse(data)
+}
+
+///|
+pub fn Message::encode(self : Message) -> Bytes {
+  let segment_count = self.segments.length()
   let buffer = @buffer.new()
-  let _ = write_uint32(buffer, segment_count_uint)
-  for seg in message.segments {
+  let segment_count_uint = (segment_count - 1).to_uint64().to_uint()
+  buffer.write_uint_le(segment_count_uint)
+  for seg in self.segments {
     let size = seg.data.length() / 8
     let size_uint = size.to_uint64().to_uint()
-    let _ = write_uint32(buffer, size_uint)
-
+    buffer.write_uint_le(size_uint)
   }
-  let padding_needed = (4 + segment_count * 4) % 8
-  for i = 0; i < padding_needed; i = i + 1 {
-    let _ = write_uint8(buffer, 0)
-
+  let offset = 4 + segment_count * 4
+  let rem = offset % 8
+  let padding = if rem == 0 { 0 } else { 8 - rem }
+  for _i = 0; _i < padding; _i = _i + 1 {
+    buffer.write_byte(0)
   }
-  for seg in message.segments {
-    let _ = write_bytesview(buffer, seg.data)
-
+  for seg in self.segments {
+    buffer.write_bytesview(seg.data)
   }
   buffer.to_bytes()
 }
 
 ///|
-pub fn write_bytesview(buffer : @buffer.Buffer, data : BytesView) -> Unit {
-  for i = 0; i < data.length(); i = i + 1 {
-    buffer.write_byte(data[i])
-  }
-}
-
-///|
-pub fn write_uint32(buffer : @buffer.Buffer, value : UInt) -> Unit {
-  buffer.write_byte((value & 0xff).to_uint64().to_byte())
-  buffer.write_byte(((value >> 8) & 0xff).to_uint64().to_byte())
-  buffer.write_byte(((value >> 16) & 0xff).to_uint64().to_byte())
-  buffer.write_byte(((value >> 24) & 0xff).to_uint64().to_byte())
-}
-
-///|
-pub fn write_uint8(buffer : @buffer.Buffer, value : Int) -> Unit {
-  buffer.write_byte((value & 0xff).to_uint64().to_byte())
+pub fn encode_message(message : Message) -> Bytes {
+  Message::encode(message)
 }

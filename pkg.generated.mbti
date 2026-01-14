@@ -1,24 +1,24 @@
 // Generated using `moon info`, DON'T EDIT IT
 package "peter-jerry-ye/capnp"
 
-import(
-  "moonbitlang/core/buffer"
-)
-
 // Values
 pub fn element_size_to_kind(UInt) -> ListElementKind
 
-pub fn encode_list_pointer(Int, ListElementKind, UInt) -> UInt
+pub fn encode_capability_pointer(UInt) -> UInt64
+
+pub fn encode_far_pointer(UInt, UInt, Bool) -> UInt64
+
+pub fn encode_list_pointer(Int, ListElementKind, UInt) -> UInt64
 
 pub fn encode_message(Message) -> Bytes
 
-pub fn encode_struct_pointer(Int, UInt16, UInt16) -> UInt
+pub fn encode_struct_pointer(Int, UInt16, UInt16) -> UInt64
 
 pub fn kind_to_element_size(ListElementKind) -> UInt
 
 pub fn parse_message(BytesView) -> Message raise CapnpError
 
-pub fn parse_pointer(UInt) -> ParsedPointer
+pub fn parse_pointer(UInt64) -> PointerWord
 
 pub fn read_bool(BytesView, Int) -> Bool
 
@@ -34,7 +34,7 @@ pub fn read_int64(BytesView, Int) -> Int64
 
 pub fn read_int8(BytesView, Int) -> Int16
 
-pub fn read_pointer(BytesView, Int) -> UInt
+pub fn read_pointer(BytesView, Int) -> UInt64
 
 pub fn read_uint16(BytesView, Int) -> UInt16
 
@@ -44,79 +44,62 @@ pub fn read_uint64(BytesView, Int) -> UInt64
 
 pub fn read_uint8(BytesView, Int) -> Byte
 
-pub fn write_bytesview(@buffer.Buffer, BytesView) -> Unit
-
-pub fn write_uint32(@buffer.Buffer, UInt) -> Unit
-
-pub fn write_uint8(@buffer.Buffer, Int) -> Unit
-
 // Errors
 pub suberror CapnpError {
   Message(String)
   PointerOutOfBounds(Int, Int)
   InvalidPointerKind(UInt)
   InvalidData(String)
+  InvalidPointer(String)
+  InvalidList(String)
+  InvalidText(String)
+  TraversalLimitExceeded(Int)
 }
 pub fn CapnpError::to_string(Self) -> String
 
 // Types and methods
-pub struct CapList {
-  element_type : ListElementKind
-  values : Array[CapValue]
-}
-pub impl Show for CapList
-pub impl ToJson for CapList
-
-pub struct CapStruct {
-  data : BytesView
-  pointers : Array[CapValue]
-}
-pub impl Show for CapStruct
-pub impl ToJson for CapStruct
-
-pub enum CapValue {
-  Void
-  Bool(Bool)
-  Int8(Int16)
-  Int16(Int16)
-  Int32(Int)
-  Int64(Int64)
-  UInt8(Byte)
-  UInt16(UInt16)
-  UInt32(UInt)
-  UInt64(UInt64)
-  Float32(Float)
-  Float64(Double)
-  Text(String)
-  Data(Bytes)
-  Enum(UInt16)
-  Struct(CapStruct)
-  List(CapList)
-}
-pub impl Show for CapValue
-pub impl ToJson for CapValue
+type BuilderSegment
 
 pub struct CapabilityPointer {
   index : UInt
 }
 
-pub struct Decoder {
-  message : Message
-  current_segment : UInt
-  traversal_limit : Int
-  traversed : Int
-}
-pub fn Decoder::decode_list(Self, ListPointer, Segment, Int) -> CapValue raise CapnpError
-pub fn Decoder::decode_root(Self) -> CapValue raise CapnpError
-pub fn Decoder::decode_struct(Self, StructPointer, Segment, Int) -> CapValue raise CapnpError
-pub fn Decoder::new(Message) -> Self
-pub fn Decoder::resolve_far_pointer(Self, FarPointer, Segment) -> (Segment, ParsedPointer) raise CapnpError
-
 pub struct FarPointer {
-  offset : UInt
+  offset_words : UInt
   segment_id : UInt
   two_word : Bool
 }
+
+pub struct ListBuilder {
+  builder : MessageBuilder
+  element_kind : ListElementKind
+  length : Int
+  data_start_word : Int
+  data_start_byte : Int
+  element_size_bytes : Int
+  struct_data_words : Int
+  struct_ptr_words : Int
+}
+pub fn ListBuilder::element_kind(Self) -> ListElementKind
+pub fn ListBuilder::init_composite_list(Self, Int, Int, Int, Int) -> Self raise CapnpError
+pub fn ListBuilder::init_list(Self, Int, ListElementKind, Int) -> Self raise CapnpError
+pub fn ListBuilder::init_struct(Self, Int, Int, Int) -> StructBuilder raise CapnpError
+pub fn ListBuilder::length(Self) -> Int
+pub fn ListBuilder::set_bool(Self, Int, Bool) -> Unit raise CapnpError
+pub fn ListBuilder::set_data(Self, Int, BytesView) -> Unit raise CapnpError
+pub fn ListBuilder::set_float32(Self, Int, Float) -> Unit raise CapnpError
+pub fn ListBuilder::set_float64(Self, Int, Double) -> Unit raise CapnpError
+pub fn ListBuilder::set_int16(Self, Int, Int16) -> Unit raise CapnpError
+pub fn ListBuilder::set_int32(Self, Int, Int) -> Unit raise CapnpError
+pub fn ListBuilder::set_int64(Self, Int, Int64) -> Unit raise CapnpError
+pub fn ListBuilder::set_int8(Self, Int, Int) -> Unit raise CapnpError
+pub fn ListBuilder::set_null(Self, Int) -> Unit raise CapnpError
+pub fn ListBuilder::set_text(Self, Int, String) -> Unit raise CapnpError
+pub fn ListBuilder::set_uint16(Self, Int, UInt16) -> Unit raise CapnpError
+pub fn ListBuilder::set_uint32(Self, Int, UInt) -> Unit raise CapnpError
+pub fn ListBuilder::set_uint64(Self, Int, UInt64) -> Unit raise CapnpError
+pub fn ListBuilder::set_uint8(Self, Int, Byte) -> Unit raise CapnpError
+pub fn ListBuilder::struct_at(Self, Int) -> StructBuilder raise CapnpError
 
 pub enum ListElementKind {
   Void
@@ -128,20 +111,72 @@ pub enum ListElementKind {
   Pointer
   Composite
 }
+pub impl Eq for ListElementKind
 pub impl Show for ListElementKind
 pub impl ToJson for ListElementKind
 
 pub struct ListPointer {
-  offset : Int
-  element_size : ListElementKind
+  offset_words : Int
+  element_kind : ListElementKind
   size : UInt
 }
+
+pub struct ListReader {
+  reader : Reader
+  segment : Segment
+  element_kind : ListElementKind
+  length : Int
+  data_start_word : Int
+  data_start_byte : Int
+  element_size_bytes : Int
+  struct_data_words : Int
+  struct_ptr_words : Int
+}
+pub fn ListReader::element_kind(Self) -> ListElementKind
+pub fn ListReader::get_bool(Self, Int) -> Bool raise CapnpError
+pub fn ListReader::get_data(Self, Int) -> Bytes raise CapnpError
+pub fn ListReader::get_float32(Self, Int) -> Float raise CapnpError
+pub fn ListReader::get_float64(Self, Int) -> Double raise CapnpError
+pub fn ListReader::get_int16(Self, Int) -> Int16 raise CapnpError
+pub fn ListReader::get_int32(Self, Int) -> Int raise CapnpError
+pub fn ListReader::get_int64(Self, Int) -> Int64 raise CapnpError
+pub fn ListReader::get_int8(Self, Int) -> Int raise CapnpError
+pub fn ListReader::get_pointer(Self, Int) -> Pointer raise CapnpError
+pub fn ListReader::get_struct(Self, Int) -> StructReader raise CapnpError
+pub fn ListReader::get_text(Self, Int) -> String raise CapnpError
+pub fn ListReader::get_uint16(Self, Int) -> UInt16 raise CapnpError
+pub fn ListReader::get_uint32(Self, Int) -> UInt raise CapnpError
+pub fn ListReader::get_uint64(Self, Int) -> UInt64 raise CapnpError
+pub fn ListReader::get_uint8(Self, Int) -> Byte raise CapnpError
+pub fn ListReader::length(Self) -> Int
+pub fn ListReader::to_bytes(Self) -> Bytes raise CapnpError
+pub fn ListReader::to_text(Self) -> String raise CapnpError
 
 pub struct Message {
   segments : Array[Segment]
 }
+pub fn Message::encode(Self) -> Bytes
+pub fn Message::parse(BytesView) -> Self raise CapnpError
 
-pub enum ParsedPointer {
+pub struct MessageBuilder {
+  segment : BuilderSegment
+}
+pub fn MessageBuilder::init_root_list(Self, ListElementKind, Int) -> ListBuilder raise CapnpError
+pub fn MessageBuilder::init_root_struct(Self, Int, Int) -> StructBuilder
+pub fn MessageBuilder::new() -> Self
+pub fn MessageBuilder::to_bytes(Self) -> Bytes
+pub fn MessageBuilder::to_message(Self) -> Message
+
+pub enum Pointer {
+  Null
+  Struct(StructReader)
+  List(ListReader)
+  Capability(UInt)
+}
+pub fn Pointer::as_list(Self) -> ListReader raise CapnpError
+pub fn Pointer::as_struct(Self) -> StructReader raise CapnpError
+
+pub enum PointerWord {
   Struct(StructPointer)
   List(ListPointer)
   Far(FarPointer)
@@ -149,46 +184,75 @@ pub enum ParsedPointer {
   Other
 }
 
-pub enum PointerKind {
-  Struct
-  List
-  Far
-  Capability
-  Other
-}
-
 pub struct Reader {
-  data : BytesView
-  position : Int
-  length : Int
+  message : Message
+  traversal_limit : Int
+  mut traversed : Int
 }
-pub fn Reader::from_bytes(Bytes) -> Self
-pub fn Reader::new(BytesView) -> Self
-pub fn Reader::position(Self) -> Int
-pub fn Reader::read_bool_bit(Self, Int) -> Bool raise CapnpError
-pub fn Reader::read_i16_le(Self) -> (Int, Self) raise CapnpError
-pub fn Reader::read_i32_le(Self) -> (Int, Self) raise CapnpError
-pub fn Reader::read_i64_le(Self) -> (Int64, Self) raise CapnpError
-pub fn Reader::read_pointer(Self) -> (UInt, Self) raise CapnpError
-pub fn Reader::read_u16_le(Self) -> (UInt, Self) raise CapnpError
-pub fn Reader::read_u32_le(Self) -> (UInt, Self) raise CapnpError
-pub fn Reader::read_u64_le(Self) -> (UInt64, Self) raise CapnpError
-pub fn Reader::read_u8(Self) -> (UInt, Self) raise CapnpError
-pub fn Reader::remaining(Self) -> Int
-pub fn Reader::skip(Self, Int) -> Self
-pub fn Reader::slice_and_advance(Self, Int) -> (BytesView, Self)
-pub fn Reader::with_position(Self, Int) -> Self
+pub fn Reader::from_bytes(BytesView, traversal_limit? : Int) -> Self raise CapnpError
+pub fn Reader::new(Message, traversal_limit? : Int) -> Self
+pub fn Reader::root(Self) -> Pointer raise CapnpError
 
 pub struct Segment {
   id : UInt
   data : BytesView
 }
 
+pub struct StructBuilder {
+  builder : MessageBuilder
+  data_start_word : Int
+  data_words : Int
+  ptr_start_word : Int
+  ptr_words : Int
+}
+pub fn StructBuilder::init_composite_list(Self, Int, Int, Int, Int) -> ListBuilder raise CapnpError
+pub fn StructBuilder::init_list(Self, Int, ListElementKind, Int) -> ListBuilder raise CapnpError
+pub fn StructBuilder::init_struct(Self, Int, Int, Int) -> Self raise CapnpError
+pub fn StructBuilder::set_bool(Self, Int, Bool) -> Unit raise CapnpError
+pub fn StructBuilder::set_data(Self, Int, BytesView) -> Unit raise CapnpError
+pub fn StructBuilder::set_float32(Self, Int, Float) -> Unit raise CapnpError
+pub fn StructBuilder::set_float64(Self, Int, Double) -> Unit raise CapnpError
+pub fn StructBuilder::set_int16(Self, Int, Int16) -> Unit raise CapnpError
+pub fn StructBuilder::set_int32(Self, Int, Int) -> Unit raise CapnpError
+pub fn StructBuilder::set_int64(Self, Int, Int64) -> Unit raise CapnpError
+pub fn StructBuilder::set_int8(Self, Int, Int) -> Unit raise CapnpError
+pub fn StructBuilder::set_null(Self, Int) -> Unit raise CapnpError
+pub fn StructBuilder::set_text(Self, Int, String) -> Unit raise CapnpError
+pub fn StructBuilder::set_uint16(Self, Int, UInt16) -> Unit raise CapnpError
+pub fn StructBuilder::set_uint32(Self, Int, UInt) -> Unit raise CapnpError
+pub fn StructBuilder::set_uint64(Self, Int, UInt64) -> Unit raise CapnpError
+pub fn StructBuilder::set_uint8(Self, Int, Byte) -> Unit raise CapnpError
+
 pub struct StructPointer {
-  offset : Int
+  offset_words : Int
   data_words : UInt16
   ptr_words : UInt16
 }
+
+pub struct StructReader {
+  reader : Reader
+  segment : Segment
+  data : BytesView
+  ptr_start_word : Int
+  ptr_count : Int
+}
+pub fn StructReader::data_size_bytes(Self) -> Int
+pub fn StructReader::ptr_count(Self) -> Int
+pub fn StructReader::read_bool(Self, Int) -> Bool raise CapnpError
+pub fn StructReader::read_data(Self, Int) -> Bytes raise CapnpError
+pub fn StructReader::read_float32(Self, Int) -> Float raise CapnpError
+pub fn StructReader::read_float64(Self, Int) -> Double raise CapnpError
+pub fn StructReader::read_int16(Self, Int) -> Int16 raise CapnpError
+pub fn StructReader::read_int32(Self, Int) -> Int raise CapnpError
+pub fn StructReader::read_int64(Self, Int) -> Int64 raise CapnpError
+pub fn StructReader::read_int8(Self, Int) -> Int raise CapnpError
+pub fn StructReader::read_list(Self, Int) -> ListReader raise CapnpError
+pub fn StructReader::read_pointer(Self, Int) -> Pointer raise CapnpError
+pub fn StructReader::read_text(Self, Int) -> String raise CapnpError
+pub fn StructReader::read_uint16(Self, Int) -> UInt16 raise CapnpError
+pub fn StructReader::read_uint32(Self, Int) -> UInt raise CapnpError
+pub fn StructReader::read_uint64(Self, Int) -> UInt64 raise CapnpError
+pub fn StructReader::read_uint8(Self, Int) -> Byte raise CapnpError
 
 // Type aliases
 

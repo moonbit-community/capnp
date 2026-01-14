@@ -1,9 +1,3 @@
 {
-  "is-main": true,
-  "import": [
-    {
-      "path": "peter-jerry-ye/capnp",
-      "alias": "lib"
-    }
-  ]
+  "is-main": true
 }

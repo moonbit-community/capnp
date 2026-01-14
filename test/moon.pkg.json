@@ -1,9 +1,9 @@
 {
-  "import": [
+  "is-test": true,
+  "test-import": [
     {
       "path": "peter-jerry-ye/capnp",
       "alias": "capnp"
     }
-  ],
-  "is-test": true
+  ]
 }

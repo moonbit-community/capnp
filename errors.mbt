@@ -4,6 +4,10 @@ pub suberror CapnpError {
   PointerOutOfBounds(Int, Int)
   InvalidPointerKind(UInt)
   InvalidData(String)
+  InvalidPointer(String)
+  InvalidList(String)
+  InvalidText(String)
+  TraversalLimitExceeded(Int)
 }
 
 ///|
@@ -14,5 +18,10 @@ pub fn CapnpError::to_string(self : CapnpError) -> String {
       "Pointer at \{pos} is out of bounds (limit: \{limit})"
     CapnpError::InvalidPointerKind(kind) => "Invalid pointer kind: \{kind}"
     CapnpError::InvalidData(msg) => "Invalid data: \{msg}"
+    CapnpError::InvalidPointer(msg) => "Invalid pointer: \{msg}"
+    CapnpError::InvalidList(msg) => "Invalid list: \{msg}"
+    CapnpError::InvalidText(msg) => "Invalid text: \{msg}"
+    CapnpError::TraversalLimitExceeded(limit) =>
+      "Traversal limit exceeded: \{limit}"
   }
 }

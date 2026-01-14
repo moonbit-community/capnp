@@ -1,6 +1,3 @@
 {
-  "test-import": [
-    "moonbitlang/async",
-    "moonbitlang/async/process"
-  ]
+  "test-import": []
 }
