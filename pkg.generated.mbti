@@ -20,30 +20,6 @@ pub fn parse_message(BytesView) -> Message raise CapnpError
 
 pub fn parse_pointer(UInt64) -> PointerWord
 
-pub fn read_bool(BytesView, Int) -> Bool
-
-pub fn read_float32(BytesView, Int) -> Float
-
-pub fn read_float64(BytesView, Int) -> Double
-
-pub fn read_int16(BytesView, Int) -> Int16
-
-pub fn read_int32(BytesView, Int) -> Int
-
-pub fn read_int64(BytesView, Int) -> Int64
-
-pub fn read_int8(BytesView, Int) -> Int16
-
-pub fn read_pointer(BytesView, Int) -> UInt64
-
-pub fn read_uint16(BytesView, Int) -> UInt16
-
-pub fn read_uint32(BytesView, Int) -> UInt
-
-pub fn read_uint64(BytesView, Int) -> UInt64
-
-pub fn read_uint8(BytesView, Int) -> Byte
-
 // Errors
 pub suberror CapnpError {
   Message(String)
@@ -101,7 +77,7 @@ pub fn ListBuilder::set_uint64(Self, Int, UInt64) -> Unit raise CapnpError
 pub fn ListBuilder::set_uint8(Self, Int, Byte) -> Unit raise CapnpError
 pub fn ListBuilder::struct_at(Self, Int) -> StructBuilder raise CapnpError
 
-pub enum ListElementKind {
+pub(all) enum ListElementKind {
   Void
   Bit1
   Byte1
@@ -152,7 +128,7 @@ pub fn ListReader::length(Self) -> Int
 pub fn ListReader::to_bytes(Self) -> Bytes raise CapnpError
 pub fn ListReader::to_text(Self) -> String raise CapnpError
 
-pub struct Message {
+pub(all) struct Message {
   segments : Array[Segment]
 }
 pub fn Message::encode(Self) -> Bytes
@@ -193,7 +169,7 @@ pub fn Reader::from_bytes(BytesView, traversal_limit? : Int) -> Self raise Capnp
 pub fn Reader::new(Message, traversal_limit? : Int) -> Self
 pub fn Reader::root(Self) -> Pointer raise CapnpError
 
-pub struct Segment {
+pub(all) struct Segment {
   id : UInt
   data : BytesView
 }

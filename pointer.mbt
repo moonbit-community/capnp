@@ -1,5 +1,5 @@
 ///|
-pub enum ListElementKind {
+pub(all) enum ListElementKind {
   Void
   Bit1
   Byte1

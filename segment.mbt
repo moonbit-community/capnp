@@ -1,11 +1,11 @@
 ///|
-pub struct Segment {
+pub(all) struct Segment {
   id : UInt
   data : BytesView
 }
 
 ///|
-pub struct Message {
+pub(all) struct Message {
   segments : Array[Segment]
 }
 
