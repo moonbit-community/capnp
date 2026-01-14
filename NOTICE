@@ -1,0 +1,4 @@
+This product includes test fixtures derived from the go-capnp project:
+https://github.com/capnproto/go-capnp
+
+The go-capnp project is licensed under the Apache License, Version 2.0.
