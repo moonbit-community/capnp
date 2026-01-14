@@ -2,10 +2,10 @@
 const DEFAULT_TRAVERSAL_LIMIT_WORDS : Int = 64 * 1024 * 1024
 
 ///|
-pub struct Decoder {
-  priv message : Message
-  priv traversal_limit : Int
-  priv mut traversed : Int
+struct Decoder {
+  message : Message
+  traversal_limit : Int
+  mut traversed : Int
 }
 
 ///|
@@ -17,24 +17,24 @@ pub enum Pointer {
 }
 
 ///|
-pub struct StructDecoder {
-  priv decoder : Decoder
-  priv segment : Segment
-  priv data : BytesView
-  priv ptr_start_word : Int
-  priv ptr_count : Int
+struct StructDecoder {
+  decoder : Decoder
+  segment : Segment
+  data : BytesView
+  ptr_start_word : Int
+  ptr_count : Int
 }
 
 ///|
-pub struct ListDecoder {
-  priv decoder : Decoder
-  priv segment : Segment
-  priv element_kind : ListElementKind
-  priv length : Int
-  priv data_start_word : Int
-  priv data_start_byte : Int
-  priv struct_data_words : Int
-  priv struct_ptr_words : Int
+struct ListDecoder {
+  decoder : Decoder
+  segment : Segment
+  element_kind : ListElementKind
+  length : Int
+  data_start_word : Int
+  data_start_byte : Int
+  struct_data_words : Int
+  struct_ptr_words : Int
 }
 
 ///|

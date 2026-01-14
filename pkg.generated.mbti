@@ -26,9 +26,7 @@ pub fn BytesReader::from_bytes(Bytes) -> Self
 pub impl Show for BytesReader
 pub impl IOReader for BytesReader
 
-pub struct Decoder {
-  // private fields
-}
+type Decoder
 pub fn Decoder::from_bytes(BytesView, traversal_limit? : Int) -> Self raise CapnpError
 pub fn[T : IOReader] Decoder::from_reader(T, traversal_limit? : Int) -> Self raise
 pub fn Decoder::root(Self) -> Pointer raise CapnpError
@@ -40,9 +38,7 @@ pub(all) struct LimitedReader[T] {
 pub fn[T] LimitedReader::new(T, limit? : Int) -> Self[T]
 pub impl[T : IOReader] IOReader for LimitedReader[T]
 
-pub struct ListDecoder {
-  // private fields
-}
+type ListDecoder
 pub fn ListDecoder::element_kind(Self) -> ListElementKind
 pub fn ListDecoder::get_bool(Self, Int) -> Bool raise CapnpError
 pub fn ListDecoder::get_data(Self, Int) -> Bytes raise CapnpError
@@ -77,9 +73,7 @@ pub impl Eq for ListElementKind
 pub impl Show for ListElementKind
 pub impl ToJson for ListElementKind
 
-pub struct ListWriter {
-  // private fields
-}
+type ListWriter
 pub fn ListWriter::element_kind(Self) -> ListElementKind
 pub fn ListWriter::init_composite_list(Self, Int, Int, Int, Int) -> Self raise CapnpError
 pub fn ListWriter::init_list(Self, Int, ListElementKind, Int) -> Self raise CapnpError
@@ -101,17 +95,13 @@ pub fn ListWriter::set_uint64(Self, Int, UInt64) -> Unit raise CapnpError
 pub fn ListWriter::set_uint8(Self, Int, Byte) -> Unit raise CapnpError
 pub fn ListWriter::struct_at(Self, Int) -> StructWriter raise CapnpError
 
-pub struct Message {
-  // private fields
-}
+type Message
 pub fn Message::encode(Self) -> Bytes
 pub fn Message::parse(BytesView) -> Self raise CapnpError
 pub fn[T : IOReader] Message::read_from(T) -> Self raise
 pub fn[T : IOWriter] Message::write_to(Self, T) -> Unit raise
 
-pub struct MessageWriter {
-  // private fields
-}
+type MessageWriter
 pub fn MessageWriter::init_root_list(Self, ListElementKind, Int) -> ListWriter raise CapnpError
 pub fn MessageWriter::init_root_struct(Self, Int, Int) -> StructWriter
 pub fn MessageWriter::new() -> Self
@@ -127,9 +117,7 @@ pub enum Pointer {
 pub fn Pointer::as_list(Self) -> ListDecoder raise CapnpError
 pub fn Pointer::as_struct(Self) -> StructDecoder raise CapnpError
 
-pub struct StructDecoder {
-  // private fields
-}
+type StructDecoder
 pub fn StructDecoder::data_size_bytes(Self) -> Int
 pub fn StructDecoder::ptr_count(Self) -> Int
 pub fn StructDecoder::read_bool(Self, Int) -> Bool raise CapnpError
@@ -148,9 +136,7 @@ pub fn StructDecoder::read_uint32(Self, Int) -> UInt raise CapnpError
 pub fn StructDecoder::read_uint64(Self, Int) -> UInt64 raise CapnpError
 pub fn StructDecoder::read_uint8(Self, Int) -> Byte raise CapnpError
 
-pub struct StructWriter {
-  // private fields
-}
+type StructWriter
 pub fn StructWriter::init_composite_list(Self, Int, Int, Int, Int) -> ListWriter raise CapnpError
 pub fn StructWriter::init_list(Self, Int, ListElementKind, Int) -> ListWriter raise CapnpError
 pub fn StructWriter::init_struct(Self, Int, Int, Int) -> Self raise CapnpError

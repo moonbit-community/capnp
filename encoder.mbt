@@ -1,26 +1,26 @@
 ///|
-pub struct MessageWriter {
-  priv segment : WriterSegment
+struct MessageWriter {
+  segment : WriterSegment
 }
 
 ///|
-pub struct StructWriter {
-  priv writer : MessageWriter
-  priv data_start_word : Int
-  priv data_words : Int
-  priv ptr_start_word : Int
-  priv ptr_words : Int
+struct StructWriter {
+  writer : MessageWriter
+  data_start_word : Int
+  data_words : Int
+  ptr_start_word : Int
+  ptr_words : Int
 }
 
 ///|
-pub struct ListWriter {
-  priv writer : MessageWriter
-  priv element_kind : ListElementKind
-  priv length : Int
-  priv data_start_word : Int
-  priv data_start_byte : Int
-  priv struct_data_words : Int
-  priv struct_ptr_words : Int
+struct ListWriter {
+  writer : MessageWriter
+  element_kind : ListElementKind
+  length : Int
+  data_start_word : Int
+  data_start_byte : Int
+  struct_data_words : Int
+  struct_ptr_words : Int
 }
 
 ///|

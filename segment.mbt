@@ -4,8 +4,8 @@ priv struct Segment {
 }
 
 ///|
-pub struct Message {
-  priv segments : Array[Segment]
+struct Message {
+  segments : Array[Segment]
 }
 
 ///|
