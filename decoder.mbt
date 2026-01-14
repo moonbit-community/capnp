@@ -2,7 +2,7 @@
 const DEFAULT_TRAVERSAL_LIMIT_WORDS : Int = 64 * 1024 * 1024
 
 ///|
-pub struct Reader {
+pub struct Decoder {
   message : Message
   traversal_limit : Int
   mut traversed : Int
@@ -11,14 +11,14 @@ pub struct Reader {
 ///|
 pub enum Pointer {
   Null
-  Struct(StructReader)
-  List(ListReader)
+  Struct(StructDecoder)
+  List(ListDecoder)
   Capability(UInt)
 }
 
 ///|
-pub struct StructReader {
-  reader : Reader
+pub struct StructDecoder {
+  decoder : Decoder
   segment : Segment
   data : BytesView
   ptr_start_word : Int
@@ -26,8 +26,8 @@ pub struct StructReader {
 }
 
 ///|
-pub struct ListReader {
-  reader : Reader
+pub struct ListDecoder {
+  decoder : Decoder
   segment : Segment
   element_kind : ListElementKind
   length : Int
@@ -39,32 +39,40 @@ pub struct ListReader {
 }
 
 ///|
-pub fn Reader::new(
+pub fn Decoder::new(
   message : Message,
   traversal_limit? : Int = DEFAULT_TRAVERSAL_LIMIT_WORDS,
-) -> Reader {
-  Reader::{ message, traversal_limit, traversed: 0 }
+) -> Decoder {
+  Decoder::{ message, traversal_limit, traversed: 0 }
 }
 
 ///|
-pub fn Reader::from_bytes(
+pub fn Decoder::from_bytes(
   data : BytesView,
   traversal_limit? : Int = DEFAULT_TRAVERSAL_LIMIT_WORDS,
-) -> Reader raise CapnpError {
-  Reader::new(Message::parse(data), traversal_limit~)
+) -> Decoder raise CapnpError {
+  Decoder::new(Message::parse(data), traversal_limit~)
 }
 
 ///|
-pub fn Reader::root(self : Reader) -> Pointer raise CapnpError {
+pub fn[T : IOReader] Decoder::from_reader(
+  reader : T,
+  traversal_limit? : Int = DEFAULT_TRAVERSAL_LIMIT_WORDS,
+) -> Decoder raise {
+  Decoder::new(Message::read_from(reader), traversal_limit~)
+}
+
+///|
+pub fn Decoder::root(self : Decoder) -> Pointer raise CapnpError {
   if self.message.segments.length() == 0 {
     raise CapnpError::Message("Message has no segments")
   }
   let first_segment = self.message.segments[0]
-  Reader::read_pointer_at(self, first_segment, 0)
+  Decoder::read_pointer_at(self, first_segment, 0)
 }
 
 ///|
-pub fn Pointer::as_struct(self : Pointer) -> StructReader raise CapnpError {
+pub fn Pointer::as_struct(self : Pointer) -> StructDecoder raise CapnpError {
   match self {
     Pointer::Struct(value) => value
     Pointer::Null =>
@@ -74,7 +82,7 @@ pub fn Pointer::as_struct(self : Pointer) -> StructReader raise CapnpError {
 }
 
 ///|
-pub fn Pointer::as_list(self : Pointer) -> ListReader raise CapnpError {
+pub fn Pointer::as_list(self : Pointer) -> ListDecoder raise CapnpError {
   match self {
     Pointer::List(value) => value
     Pointer::Null =>
@@ -84,18 +92,18 @@ pub fn Pointer::as_list(self : Pointer) -> ListReader raise CapnpError {
 }
 
 ///|
-pub fn StructReader::data_size_bytes(self : StructReader) -> Int {
+pub fn StructDecoder::data_size_bytes(self : StructDecoder) -> Int {
   self.data.length()
 }
 
 ///|
-pub fn StructReader::ptr_count(self : StructReader) -> Int {
+pub fn StructDecoder::ptr_count(self : StructDecoder) -> Int {
   self.ptr_count
 }
 
 ///|
-pub fn StructReader::read_bool(
-  self : StructReader,
+pub fn StructDecoder::read_bool(
+  self : StructDecoder,
   bit_offset : Int,
 ) -> Bool raise CapnpError {
   let bit_limit = self.data.length() * 8
@@ -106,8 +114,8 @@ pub fn StructReader::read_bool(
 }
 
 ///|
-pub fn StructReader::read_int8(
-  self : StructReader,
+pub fn StructDecoder::read_int8(
+  self : StructDecoder,
   byte_offset : Int,
 ) -> Int raise CapnpError {
   check_struct_range(self, byte_offset, 1)
@@ -115,8 +123,8 @@ pub fn StructReader::read_int8(
 }
 
 ///|
-pub fn StructReader::read_uint8(
-  self : StructReader,
+pub fn StructDecoder::read_uint8(
+  self : StructDecoder,
   byte_offset : Int,
 ) -> Byte raise CapnpError {
   check_struct_range(self, byte_offset, 1)
@@ -124,8 +132,8 @@ pub fn StructReader::read_uint8(
 }
 
 ///|
-pub fn StructReader::read_int16(
-  self : StructReader,
+pub fn StructDecoder::read_int16(
+  self : StructDecoder,
   byte_offset : Int,
 ) -> Int16 raise CapnpError {
   check_struct_range(self, byte_offset, 2)
@@ -133,8 +141,8 @@ pub fn StructReader::read_int16(
 }
 
 ///|
-pub fn StructReader::read_uint16(
-  self : StructReader,
+pub fn StructDecoder::read_uint16(
+  self : StructDecoder,
   byte_offset : Int,
 ) -> UInt16 raise CapnpError {
   check_struct_range(self, byte_offset, 2)
@@ -142,8 +150,8 @@ pub fn StructReader::read_uint16(
 }
 
 ///|
-pub fn StructReader::read_int32(
-  self : StructReader,
+pub fn StructDecoder::read_int32(
+  self : StructDecoder,
   byte_offset : Int,
 ) -> Int raise CapnpError {
   check_struct_range(self, byte_offset, 4)
@@ -151,8 +159,8 @@ pub fn StructReader::read_int32(
 }
 
 ///|
-pub fn StructReader::read_uint32(
-  self : StructReader,
+pub fn StructDecoder::read_uint32(
+  self : StructDecoder,
   byte_offset : Int,
 ) -> UInt raise CapnpError {
   check_struct_range(self, byte_offset, 4)
@@ -160,8 +168,8 @@ pub fn StructReader::read_uint32(
 }
 
 ///|
-pub fn StructReader::read_int64(
-  self : StructReader,
+pub fn StructDecoder::read_int64(
+  self : StructDecoder,
   byte_offset : Int,
 ) -> Int64 raise CapnpError {
   check_struct_range(self, byte_offset, 8)
@@ -169,8 +177,8 @@ pub fn StructReader::read_int64(
 }
 
 ///|
-pub fn StructReader::read_uint64(
-  self : StructReader,
+pub fn StructDecoder::read_uint64(
+  self : StructDecoder,
   byte_offset : Int,
 ) -> UInt64 raise CapnpError {
   check_struct_range(self, byte_offset, 8)
@@ -178,8 +186,8 @@ pub fn StructReader::read_uint64(
 }
 
 ///|
-pub fn StructReader::read_float32(
-  self : StructReader,
+pub fn StructDecoder::read_float32(
+  self : StructDecoder,
   byte_offset : Int,
 ) -> Float raise CapnpError {
   check_struct_range(self, byte_offset, 4)
@@ -187,8 +195,8 @@ pub fn StructReader::read_float32(
 }
 
 ///|
-pub fn StructReader::read_float64(
-  self : StructReader,
+pub fn StructDecoder::read_float64(
+  self : StructDecoder,
   byte_offset : Int,
 ) -> Double raise CapnpError {
   check_struct_range(self, byte_offset, 8)
@@ -196,62 +204,62 @@ pub fn StructReader::read_float64(
 }
 
 ///|
-pub fn StructReader::read_pointer(
-  self : StructReader,
+pub fn StructDecoder::read_pointer(
+  self : StructDecoder,
   index : Int,
 ) -> Pointer raise CapnpError {
   if index < 0 || index >= self.ptr_count {
     raise CapnpError::InvalidPointer("Pointer index out of range")
   }
   let word_index = self.ptr_start_word + index
-  Reader::read_pointer_at(self.reader, self.segment, word_index)
+  Decoder::read_pointer_at(self.decoder, self.segment, word_index)
 }
 
 ///|
-pub fn StructReader::read_list(
-  self : StructReader,
+pub fn StructDecoder::read_list(
+  self : StructDecoder,
   index : Int,
-) -> ListReader raise CapnpError {
-  StructReader::read_pointer(self, index).as_list()
+) -> ListDecoder raise CapnpError {
+  StructDecoder::read_pointer(self, index).as_list()
 }
 
 ///|
-pub fn StructReader::read_text(
-  self : StructReader,
+pub fn StructDecoder::read_text(
+  self : StructDecoder,
   index : Int,
 ) -> String raise CapnpError {
-  match StructReader::read_pointer(self, index) {
+  match StructDecoder::read_pointer(self, index) {
     Pointer::Null => ""
-    Pointer::List(list) => ListReader::to_text(list)
+    Pointer::List(list) => ListDecoder::to_text(list)
     _ => raise CapnpError::InvalidPointer("Expected text pointer")
   }
 }
 
 ///|
-pub fn StructReader::read_data(
-  self : StructReader,
+pub fn StructDecoder::read_data(
+  self : StructDecoder,
   index : Int,
 ) -> Bytes raise CapnpError {
-  match StructReader::read_pointer(self, index) {
+  match StructDecoder::read_pointer(self, index) {
     Pointer::Null => Bytes::from_array([])
-    Pointer::List(list) => ListReader::to_bytes(list)
+    Pointer::List(list) => ListDecoder::to_bytes(list)
     _ => raise CapnpError::InvalidPointer("Expected data pointer")
   }
 }
 
 ///|
-pub fn ListReader::length(self : ListReader) -> Int {
+pub fn ListDecoder::length(self : ListDecoder) -> Int {
   self.length
 }
 
 ///|
-pub fn ListReader::element_kind(self : ListReader) -> ListElementKind {
+pub fn ListDecoder::element_kind(self : ListDecoder) -> ListElementKind {
   self.element_kind
 }
 
 ///|
-pub fn ListReader::get_bool(
-  self : ListReader,
+pub fn ListDecoder::get_bool(
+  self : ListDecoder,
   index : Int,
 ) -> Bool raise CapnpError {
   ensure_reader_list_kind(self, ListElementKind::Bit1)
@@ -264,8 +272,8 @@ pub fn ListReader::get_bool(
 }
 
 ///|
-pub fn ListReader::get_int8(
-  self : ListReader,
+pub fn ListDecoder::get_int8(
+  self : ListDecoder,
   index : Int,
 ) -> Int raise CapnpError {
   ensure_reader_list_kind(self, ListElementKind::Byte1)
@@ -275,8 +283,8 @@ pub fn ListReader::get_int8(
 }
 
 ///|
-pub fn ListReader::get_uint8(
-  self : ListReader,
+pub fn ListDecoder::get_uint8(
+  self : ListDecoder,
   index : Int,
 ) -> Byte raise CapnpError {
   ensure_reader_list_kind(self, ListElementKind::Byte1)
@@ -286,8 +294,8 @@ pub fn ListReader::get_uint8(
 }
 
 ///|
-pub fn ListReader::get_int16(
-  self : ListReader,
+pub fn ListDecoder::get_int16(
+  self : ListDecoder,
   index : Int,
 ) -> Int16 raise CapnpError {
   ensure_reader_list_kind(self, ListElementKind::Byte2)
@@ -297,8 +305,8 @@ pub fn ListReader::get_int16(
 }
 
 ///|
-pub fn ListReader::get_uint16(
-  self : ListReader,
+pub fn ListDecoder::get_uint16(
+  self : ListDecoder,
   index : Int,
 ) -> UInt16 raise CapnpError {
   ensure_reader_list_kind(self, ListElementKind::Byte2)
@@ -308,8 +316,8 @@ pub fn ListReader::get_uint16(
 }
 
 ///|
-pub fn ListReader::get_int32(
-  self : ListReader,
+pub fn ListDecoder::get_int32(
+  self : ListDecoder,
   index : Int,
 ) -> Int raise CapnpError {
   ensure_reader_list_kind(self, ListElementKind::Byte4)
@@ -319,8 +327,8 @@ pub fn ListReader::get_int32(
 }
 
 ///|
-pub fn ListReader::get_uint32(
-  self : ListReader,
+pub fn ListDecoder::get_uint32(
+  self : ListDecoder,
   index : Int,
 ) -> UInt raise CapnpError {
   ensure_reader_list_kind(self, ListElementKind::Byte4)
@@ -330,8 +338,8 @@ pub fn ListReader::get_uint32(
 }
 
 ///|
-pub fn ListReader::get_int64(
-  self : ListReader,
+pub fn ListDecoder::get_int64(
+  self : ListDecoder,
   index : Int,
 ) -> Int64 raise CapnpError {
   ensure_reader_list_kind(self, ListElementKind::Byte8)
@@ -341,8 +349,8 @@ pub fn ListReader::get_int64(
 }
 
 ///|
-pub fn ListReader::get_uint64(
-  self : ListReader,
+pub fn ListDecoder::get_uint64(
+  self : ListDecoder,
   index : Int,
 ) -> UInt64 raise CapnpError {
   ensure_reader_list_kind(self, ListElementKind::Byte8)
@@ -352,8 +360,8 @@ pub fn ListReader::get_uint64(
 }
 
 ///|
-pub fn ListReader::get_float32(
-  self : ListReader,
+pub fn ListDecoder::get_float32(
+  self : ListDecoder,
   index : Int,
 ) -> Float raise CapnpError {
   ensure_reader_list_kind(self, ListElementKind::Byte4)
@@ -363,8 +371,8 @@ pub fn ListReader::get_float32(
 }
 
 ///|
-pub fn ListReader::get_float64(
-  self : ListReader,
+pub fn ListDecoder::get_float64(
+  self : ListDecoder,
   index : Int,
 ) -> Double raise CapnpError {
   ensure_reader_list_kind(self, ListElementKind::Byte8)
@@ -374,21 +382,21 @@ pub fn ListReader::get_float64(
 }
 
 ///|
-pub fn ListReader::get_pointer(
-  self : ListReader,
+pub fn ListDecoder::get_pointer(
+  self : ListDecoder,
   index : Int,
 ) -> Pointer raise CapnpError {
   ensure_reader_list_kind(self, ListElementKind::Pointer)
   ensure_reader_list_index(self, index)
   let word_index = self.data_start_word + index
-  Reader::read_pointer_at(self.reader, self.segment, word_index)
+  Decoder::read_pointer_at(self.decoder, self.segment, word_index)
 }
 
 ///|
-pub fn ListReader::get_struct(
-  self : ListReader,
+pub fn ListDecoder::get_struct(
+  self : ListDecoder,
   index : Int,
-) -> StructReader raise CapnpError {
+) -> StructDecoder raise CapnpError {
   if self.element_kind != ListElementKind::Composite {
     raise CapnpError::InvalidList("Expected composite list")
   }
@@ -398,8 +406,8 @@ pub fn ListReader::get_struct(
   let data_start_byte = element_word_index * 8
   let data_size_bytes = self.struct_data_words * 8
   let data = self.segment.data[data_start_byte:data_start_byte + data_size_bytes]
-  StructReader::{
-    reader: self.reader,
+  StructDecoder::{
+    decoder: self.decoder,
     segment: self.segment,
     data,
     ptr_start_word: element_word_index + self.struct_data_words,
@@ -408,25 +416,25 @@ pub fn ListReader::get_struct(
 }
 
 ///|
-pub fn ListReader::get_text(
-  self : ListReader,
+pub fn ListDecoder::get_text(
+  self : ListDecoder,
   index : Int,
 ) -> String raise CapnpError {
-  let list = ListReader::get_pointer(self, index).as_list()
-  ListReader::to_text(list)
+  let list = ListDecoder::get_pointer(self, index).as_list()
+  ListDecoder::to_text(list)
 }
 
 ///|
-pub fn ListReader::get_data(
-  self : ListReader,
+pub fn ListDecoder::get_data(
+  self : ListDecoder,
   index : Int,
 ) -> Bytes raise CapnpError {
-  let list = ListReader::get_pointer(self, index).as_list()
-  ListReader::to_bytes(list)
+  let list = ListDecoder::get_pointer(self, index).as_list()
+  ListDecoder::to_bytes(list)
 }
 
 ///|
-pub fn ListReader::to_bytes(self : ListReader) -> Bytes raise CapnpError {
+pub fn ListDecoder::to_bytes(self : ListDecoder) -> Bytes raise CapnpError {
   ensure_reader_list_kind(self, ListElementKind::Byte1)
   let buffer : Array[Byte] = Array::new()
   for i = 0; i < self.length; i = i + 1 {
@@ -436,7 +444,7 @@ pub fn ListReader::to_bytes(self : ListReader) -> Bytes raise CapnpError {
 }
 
 ///|
-pub fn ListReader::to_text(self : ListReader) -> String raise CapnpError {
+pub fn ListDecoder::to_text(self : ListDecoder) -> String raise CapnpError {
   ensure_reader_list_kind(self, ListElementKind::Byte1)
   if self.length == 0 {
     return ""
@@ -455,7 +463,7 @@ pub fn ListReader::to_text(self : ListReader) -> String raise CapnpError {
 
 ///|
 fn check_struct_range(
-  reader : StructReader,
+  reader : StructDecoder,
   offset : Int,
   size : Int,
 ) -> Unit raise CapnpError {
@@ -467,7 +475,7 @@ fn check_struct_range(
 
 ///|
 fn ensure_reader_list_index(
-  reader : ListReader,
+  reader : ListDecoder,
   index : Int,
 ) -> Unit raise CapnpError {
   if index < 0 || index >= reader.length {
@@ -477,7 +485,7 @@ fn ensure_reader_list_index(
 
 ///|
 fn ensure_reader_list_kind(
-  reader : ListReader,
+  reader : ListDecoder,
   expected : ListElementKind,
 ) -> Unit raise CapnpError {
   if reader.element_kind != expected {
@@ -488,7 +496,10 @@ fn ensure_reader_list_kind(
 }
 
 ///|
-fn Reader::bump_traversal(self : Reader, words : Int) -> Unit raise CapnpError {
+fn Decoder::bump_traversal(
+  self : Decoder,
+  words : Int,
+) -> Unit raise CapnpError {
   let next = self.traversed + words
   if next > self.traversal_limit {
     raise CapnpError::TraversalLimitExceeded(self.traversal_limit)
@@ -497,8 +508,8 @@ fn Reader::bump_traversal(self : Reader, words : Int) -> Unit raise CapnpError {
 }
 
 ///|
-fn Reader::read_pointer_at(
-  self : Reader,
+fn Decoder::read_pointer_at(
+  self : Decoder,
   segment : Segment,
   word_index : Int,
 ) -> Pointer raise CapnpError {
@@ -513,21 +524,21 @@ fn Reader::read_pointer_at(
   let parsed = parse_pointer(word)
   match parsed {
     PointerWord::Struct(ptr) =>
-      Pointer::Struct(Reader::decode_struct(self, ptr, segment, word_index))
+      Pointer::Struct(Decoder::decode_struct(self, ptr, segment, word_index))
     PointerWord::List(ptr) =>
-      Pointer::List(Reader::decode_list(self, ptr, segment, word_index, None))
+      Pointer::List(Decoder::decode_list(self, ptr, segment, word_index, None))
     PointerWord::Far(ptr) => {
-      let (target_seg, ptr_index, landing, tag_word) = Reader::resolve_far_pointer(
+      let (target_seg, ptr_index, landing, tag_word) = Decoder::resolve_far_pointer(
         self, ptr,
       )
       match landing {
         PointerWord::Struct(sptr) =>
           Pointer::Struct(
-            Reader::decode_struct(self, sptr, target_seg, ptr_index),
+            Decoder::decode_struct(self, sptr, target_seg, ptr_index),
           )
         PointerWord::List(lptr) =>
           Pointer::List(
-            Reader::decode_list(self, lptr, target_seg, ptr_index, tag_word),
+            Decoder::decode_list(self, lptr, target_seg, ptr_index, tag_word),
           )
         PointerWord::Capability(cptr) => Pointer::Capability(cptr.index)
         _ => raise CapnpError::InvalidPointer("Unsupported far pointer target")
@@ -539,8 +550,8 @@ fn Reader::read_pointer_at(
 }
 
 ///|
-fn Reader::resolve_far_pointer(
-  self : Reader,
+fn Decoder::resolve_far_pointer(
+  self : Decoder,
   far_ptr : FarPointer,
 ) -> (Segment, Int, PointerWord, UInt64?) raise CapnpError {
   let target_id = far_ptr.segment_id.reinterpret_as_int()
@@ -570,7 +581,7 @@ fn Reader::resolve_far_pointer(
     let parsed0 = parse_pointer(word0)
     match parsed0 {
       PointerWord::Far(next_far) => {
-        let (seg, index, inner, _tag) = Reader::resolve_far_pointer(
+        let (seg, index, inner, _tag) = Decoder::resolve_far_pointer(
           self, next_far,
         )
         (seg, index, inner, Some(word1))
@@ -584,12 +595,12 @@ fn Reader::resolve_far_pointer(
 }
 
 ///|
-fn Reader::decode_struct(
-  self : Reader,
+fn Decoder::decode_struct(
+  self : Decoder,
   ptr : StructPointer,
   segment : Segment,
   ptr_word_index : Int,
-) -> StructReader raise CapnpError {
+) -> StructDecoder raise CapnpError {
   let data_start_word = ptr_word_index + 1 + ptr.offset_words
   if data_start_word < 0 {
     raise CapnpError::InvalidPointer("Struct pointer offset underflow")
@@ -603,9 +614,12 @@ fn Reader::decode_struct(
   }
   let data = segment.data[data_start_byte:data_start_byte + data_size_bytes]
   let ptr_start_word = (data_start_byte + data_size_bytes) / 8
-  Reader::bump_traversal(self, ptr.data_words.to_int() + ptr.ptr_words.to_int())
-  StructReader::{
-    reader: self,
+  Decoder::bump_traversal(
+    self,
+    ptr.data_words.to_int() + ptr.ptr_words.to_int(),
+  )
+  StructDecoder::{
+    decoder: self,
     segment,
     data,
     ptr_start_word,
@@ -614,13 +628,13 @@ fn Reader::decode_struct(
 }
 
 ///|
-fn Reader::decode_list(
-  self : Reader,
+fn Decoder::decode_list(
+  self : Decoder,
   ptr : ListPointer,
   segment : Segment,
   ptr_word_index : Int,
   tag_word : UInt64?,
-) -> ListReader raise CapnpError {
+) -> ListDecoder raise CapnpError {
   let data_start_word = ptr_word_index + 1 + ptr.offset_words
   if data_start_word < 0 {
     raise CapnpError::InvalidPointer("List pointer offset underflow")
@@ -628,9 +642,9 @@ fn Reader::decode_list(
   let data_start_byte = data_start_word * 8
   match ptr.element_kind {
     ListElementKind::Void => {
-      Reader::bump_traversal(self, 0)
-      ListReader::{
-        reader: self,
+      Decoder::bump_traversal(self, 0)
+      ListDecoder::{
+        decoder: self,
         segment,
         element_kind: ListElementKind::Void,
         length: ptr.size.reinterpret_as_int(),
@@ -650,9 +664,9 @@ fn Reader::decode_list(
           segment.data.length(),
         )
       }
-      Reader::bump_traversal(self, (byte_count + 7) / 8)
-      ListReader::{
-        reader: self,
+      Decoder::bump_traversal(self, (byte_count + 7) / 8)
+      ListDecoder::{
+        decoder: self,
         segment,
         element_kind: ListElementKind::Bit1,
         length: count,
@@ -671,9 +685,9 @@ fn Reader::decode_list(
           segment.data.length(),
         )
       }
-      Reader::bump_traversal(self, (count + 7) / 8)
-      ListReader::{
-        reader: self,
+      Decoder::bump_traversal(self, (count + 7) / 8)
+      ListDecoder::{
+        decoder: self,
         segment,
         element_kind: ListElementKind::Byte1,
         length: count,
@@ -693,9 +707,9 @@ fn Reader::decode_list(
           segment.data.length(),
         )
       }
-      Reader::bump_traversal(self, (byte_count + 7) / 8)
-      ListReader::{
-        reader: self,
+      Decoder::bump_traversal(self, (byte_count + 7) / 8)
+      ListDecoder::{
+        decoder: self,
         segment,
         element_kind: ListElementKind::Byte2,
         length: count,
@@ -715,9 +729,9 @@ fn Reader::decode_list(
           segment.data.length(),
         )
       }
-      Reader::bump_traversal(self, (byte_count + 7) / 8)
-      ListReader::{
-        reader: self,
+      Decoder::bump_traversal(self, (byte_count + 7) / 8)
+      ListDecoder::{
+        decoder: self,
         segment,
         element_kind: ListElementKind::Byte4,
         length: count,
@@ -737,9 +751,9 @@ fn Reader::decode_list(
           segment.data.length(),
         )
       }
-      Reader::bump_traversal(self, (byte_count + 7) / 8)
-      ListReader::{
-        reader: self,
+      Decoder::bump_traversal(self, (byte_count + 7) / 8)
+      ListDecoder::{
+        decoder: self,
         segment,
         element_kind: ListElementKind::Byte8,
         length: count,
@@ -759,9 +773,9 @@ fn Reader::decode_list(
           segment.data.length(),
         )
       }
-      Reader::bump_traversal(self, (byte_count + 7) / 8)
-      ListReader::{
-        reader: self,
+      Decoder::bump_traversal(self, (byte_count + 7) / 8)
+      ListDecoder::{
+        decoder: self,
         segment,
         element_kind: ListElementKind::Pointer,
         length: count,
@@ -809,9 +823,9 @@ fn Reader::decode_list(
         Some(_) => data_start_word
         None => data_start_word + 1
       }
-      Reader::bump_traversal(self, total_words)
-      ListReader::{
-        reader: self,
+      Decoder::bump_traversal(self, total_words)
+      ListDecoder::{
+        decoder: self,
         segment,
         element_kind: ListElementKind::Composite,
         length: element_count,

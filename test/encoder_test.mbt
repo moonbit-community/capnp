@@ -1,7 +1,7 @@
 ///|
 test "encode_primitives_fixture" {
-  let builder = @capnp.MessageBuilder::new()
-  let root = @capnp.MessageBuilder::init_root_struct(builder, 6, 0)
+  let writer = @capnp.MessageWriter::new()
+  let root = @capnp.MessageWriter::init_root_struct(writer, 6, 0)
   root.set_bool(0, true)
   root.set_int8(1, -42)
   root.set_int16(2, (-1000 : Int16))
@@ -13,20 +13,20 @@ test "encode_primitives_fixture" {
   root.set_uint64(24, (0xffffffffffffffff : UInt64))
   root.set_float32(32, 3.14159)
   root.set_float64(40, 3.141592653589793)
-  let bytes = builder.to_bytes()
+  let bytes = writer.to_bytes()
   let fixture = primitives_fixture()
   assert_bytes_eq(bytes, fixture)
 }
 
 ///|
 test "encode_complex_fixture" {
-  let builder = @capnp.MessageBuilder::new()
-  let root = @capnp.MessageBuilder::init_root_struct(builder, 2, 2)
+  let writer = @capnp.MessageWriter::new()
+  let root = @capnp.MessageWriter::init_root_struct(writer, 2, 2)
   root.set_uint64(0, (123456789 : UInt64))
   root.set_float64(8, 3.14159)
   root.set_text(0, "test string")
   root.set_null(1)
-  let bytes = builder.to_bytes()
+  let bytes = writer.to_bytes()
   let fixture = complex_fixture()
   assert_bytes_eq(bytes, fixture)
 }

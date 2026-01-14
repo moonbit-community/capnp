@@ -1,11 +1,11 @@
 ///|
-pub struct MessageBuilder {
-  segment : BuilderSegment
+pub struct MessageWriter {
+  segment : WriterSegment
 }
 
 ///|
-pub struct StructBuilder {
-  builder : MessageBuilder
+pub struct StructWriter {
+  writer : MessageWriter
   data_start_word : Int
   data_words : Int
   ptr_start_word : Int
@@ -13,8 +13,8 @@ pub struct StructBuilder {
 }
 
 ///|
-pub struct ListBuilder {
-  builder : MessageBuilder
+pub struct ListWriter {
+  writer : MessageWriter
   element_kind : ListElementKind
   length : Int
   data_start_word : Int
@@ -25,36 +25,36 @@ pub struct ListBuilder {
 }
 
 ///|
-struct BuilderSegment {
+struct WriterSegment {
   data : Array[Byte]
   mut next_word : Int
 }
 
 ///|
-pub fn MessageBuilder::new() -> MessageBuilder {
+pub fn MessageWriter::new() -> MessageWriter {
   let data : Array[Byte] = []
   for _i = 0; _i < 8; _i = _i + 1 {
     data.push(0)
   }
-  MessageBuilder::{ segment: BuilderSegment::{ data, next_word: 1 } }
+  MessageWriter::{ segment: WriterSegment::{ data, next_word: 1 } }
 }
 
 ///|
-pub fn MessageBuilder::init_root_struct(
-  self : MessageBuilder,
+pub fn MessageWriter::init_root_struct(
+  self : MessageWriter,
   data_words : Int,
   ptr_words : Int,
-) -> StructBuilder {
-  let start_word = MessageBuilder::alloc_words(self, data_words + ptr_words)
+) -> StructWriter {
+  let start_word = MessageWriter::alloc_words(self, data_words + ptr_words)
   let offset = start_word - 1
   let pointer = encode_struct_pointer(
     offset,
     data_words.to_uint16(),
     ptr_words.to_uint16(),
   )
-  MessageBuilder::write_word(self, 0, pointer)
-  StructBuilder::{
-    builder: self,
+  MessageWriter::write_word(self, 0, pointer)
+  StructWriter::{
+    writer: self,
     data_start_word: start_word,
     data_words,
     ptr_start_word: start_word + data_words,
@@ -63,29 +63,37 @@ pub fn MessageBuilder::init_root_struct(
 }
 
 ///|
-pub fn MessageBuilder::init_root_list(
-  self : MessageBuilder,
+pub fn MessageWriter::init_root_list(
+  self : MessageWriter,
   kind : ListElementKind,
   length : Int,
-) -> ListBuilder raise CapnpError {
-  MessageBuilder::init_list_at(self, 0, kind, length)
+) -> ListWriter raise CapnpError {
+  MessageWriter::init_list_at(self, 0, kind, length)
 }
 
 ///|
-pub fn MessageBuilder::to_message(self : MessageBuilder) -> Message {
+pub fn MessageWriter::to_message(self : MessageWriter) -> Message {
   let bytes = Bytes::from_array(self.segment.data)
   let segment = Segment::{ id: 0, data: bytes[0:bytes.length()] }
   Message::{ segments: [segment] }
 }
 
 ///|
-pub fn MessageBuilder::to_bytes(self : MessageBuilder) -> Bytes {
-  Message::encode(MessageBuilder::to_message(self))
+pub fn MessageWriter::to_bytes(self : MessageWriter) -> Bytes {
+  Message::encode(MessageWriter::to_message(self))
 }
 
 ///|
-pub fn StructBuilder::set_bool(
-  self : StructBuilder,
+pub fn[T : IOWriter] MessageWriter::write_to(
+  self : MessageWriter,
+  writer : T,
+) -> Unit raise {
+  Message::write_to(MessageWriter::to_message(self), writer)
+}
+
+///|
+pub fn StructWriter::set_bool(
+  self : StructWriter,
   bit_offset : Int,
   value : Bool,
 ) -> Unit raise CapnpError {
@@ -97,140 +105,140 @@ pub fn StructBuilder::set_bool(
   let bit = bit_offset % 8
   let base = self.data_start_word * 8
   let data_index = base + byte_offset
-  let current = self.builder.segment.data[data_index].to_uint64().to_uint()
+  let current = self.writer.segment.data[data_index].to_uint64().to_uint()
   let mask = (1 << bit).reinterpret_as_uint()
   let updated = if value { current | mask } else { current & mask.lnot() }
-  self.builder.segment.data[data_index] = (updated & 0xff).to_uint64().to_byte()
+  self.writer.segment.data[data_index] = (updated & 0xff).to_uint64().to_byte()
 }
 
 ///|
-pub fn StructBuilder::set_int8(
-  self : StructBuilder,
+pub fn StructWriter::set_int8(
+  self : StructWriter,
   byte_offset : Int,
   value : Int,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 1)
   let base = self.data_start_word * 8
-  write_i8_le(self.builder.segment.data, base + byte_offset, value)
+  write_i8_le(self.writer.segment.data, base + byte_offset, value)
 }
 
 ///|
-pub fn StructBuilder::set_uint8(
-  self : StructBuilder,
+pub fn StructWriter::set_uint8(
+  self : StructWriter,
   byte_offset : Int,
   value : Byte,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 1)
   let base = self.data_start_word * 8
-  write_u8_le(self.builder.segment.data, base + byte_offset, value.to_uint())
+  write_u8_le(self.writer.segment.data, base + byte_offset, value.to_uint())
 }
 
 ///|
-pub fn StructBuilder::set_int16(
-  self : StructBuilder,
+pub fn StructWriter::set_int16(
+  self : StructWriter,
   byte_offset : Int,
   value : Int16,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 2)
   let base = self.data_start_word * 8
-  write_i16_le(self.builder.segment.data, base + byte_offset, value)
+  write_i16_le(self.writer.segment.data, base + byte_offset, value)
 }
 
 ///|
-pub fn StructBuilder::set_uint16(
-  self : StructBuilder,
+pub fn StructWriter::set_uint16(
+  self : StructWriter,
   byte_offset : Int,
   value : UInt16,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 2)
   let base = self.data_start_word * 8
-  write_u16_le(self.builder.segment.data, base + byte_offset, value)
+  write_u16_le(self.writer.segment.data, base + byte_offset, value)
 }
 
 ///|
-pub fn StructBuilder::set_int32(
-  self : StructBuilder,
+pub fn StructWriter::set_int32(
+  self : StructWriter,
   byte_offset : Int,
   value : Int,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 4)
   let base = self.data_start_word * 8
-  write_i32_le(self.builder.segment.data, base + byte_offset, value)
+  write_i32_le(self.writer.segment.data, base + byte_offset, value)
 }
 
 ///|
-pub fn StructBuilder::set_uint32(
-  self : StructBuilder,
+pub fn StructWriter::set_uint32(
+  self : StructWriter,
   byte_offset : Int,
   value : UInt,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 4)
   let base = self.data_start_word * 8
-  write_u32_le(self.builder.segment.data, base + byte_offset, value)
+  write_u32_le(self.writer.segment.data, base + byte_offset, value)
 }
 
 ///|
-pub fn StructBuilder::set_int64(
-  self : StructBuilder,
+pub fn StructWriter::set_int64(
+  self : StructWriter,
   byte_offset : Int,
   value : Int64,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 8)
   let base = self.data_start_word * 8
-  write_i64_le(self.builder.segment.data, base + byte_offset, value)
+  write_i64_le(self.writer.segment.data, base + byte_offset, value)
 }
 
 ///|
-pub fn StructBuilder::set_uint64(
-  self : StructBuilder,
+pub fn StructWriter::set_uint64(
+  self : StructWriter,
   byte_offset : Int,
   value : UInt64,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 8)
   let base = self.data_start_word * 8
-  write_u64_le(self.builder.segment.data, base + byte_offset, value)
+  write_u64_le(self.writer.segment.data, base + byte_offset, value)
 }
 
 ///|
-pub fn StructBuilder::set_float32(
-  self : StructBuilder,
+pub fn StructWriter::set_float32(
+  self : StructWriter,
   byte_offset : Int,
   value : Float,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 4)
   let base = self.data_start_word * 8
-  write_f32_le(self.builder.segment.data, base + byte_offset, value)
+  write_f32_le(self.writer.segment.data, base + byte_offset, value)
 }
 
 ///|
-pub fn StructBuilder::set_float64(
-  self : StructBuilder,
+pub fn StructWriter::set_float64(
+  self : StructWriter,
   byte_offset : Int,
   value : Double,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 8)
   let base = self.data_start_word * 8
-  write_f64_le(self.builder.segment.data, base + byte_offset, value)
+  write_f64_le(self.writer.segment.data, base + byte_offset, value)
 }
 
 ///|
-pub fn StructBuilder::set_null(
-  self : StructBuilder,
+pub fn StructWriter::set_null(
+  self : StructWriter,
   index : Int,
 ) -> Unit raise CapnpError {
   set_pointer_word(self, index, 0)
 }
 
 ///|
-pub fn StructBuilder::init_struct(
-  self : StructBuilder,
+pub fn StructWriter::init_struct(
+  self : StructWriter,
   index : Int,
   data_words : Int,
   ptr_words : Int,
-) -> StructBuilder raise CapnpError {
+) -> StructWriter raise CapnpError {
   let pointer_word_index = pointer_index(self, index)
-  let start_word = MessageBuilder::alloc_words(
-    self.builder,
+  let start_word = MessageWriter::alloc_words(
+    self.writer,
     data_words + ptr_words,
   )
   let offset = start_word - (pointer_word_index + 1)
@@ -239,9 +247,9 @@ pub fn StructBuilder::init_struct(
     data_words.to_uint16(),
     ptr_words.to_uint16(),
   )
-  MessageBuilder::write_word(self.builder, pointer_word_index, pointer)
-  StructBuilder::{
-    builder: self.builder,
+  MessageWriter::write_word(self.writer, pointer_word_index, pointer)
+  StructWriter::{
+    writer: self.writer,
     data_start_word: start_word,
     data_words,
     ptr_start_word: start_word + data_words,
@@ -250,27 +258,27 @@ pub fn StructBuilder::init_struct(
 }
 
 ///|
-pub fn StructBuilder::init_list(
-  self : StructBuilder,
+pub fn StructWriter::init_list(
+  self : StructWriter,
   index : Int,
   kind : ListElementKind,
   length : Int,
-) -> ListBuilder raise CapnpError {
+) -> ListWriter raise CapnpError {
   let pointer_word_index = pointer_index(self, index)
-  MessageBuilder::init_list_at(self.builder, pointer_word_index, kind, length)
+  MessageWriter::init_list_at(self.writer, pointer_word_index, kind, length)
 }
 
 ///|
-pub fn StructBuilder::init_composite_list(
-  self : StructBuilder,
+pub fn StructWriter::init_composite_list(
+  self : StructWriter,
   index : Int,
   element_count : Int,
   data_words : Int,
   ptr_words : Int,
-) -> ListBuilder raise CapnpError {
+) -> ListWriter raise CapnpError {
   let pointer_word_index = pointer_index(self, index)
-  MessageBuilder::init_composite_list_at(
-    self.builder,
+  MessageWriter::init_composite_list_at(
+    self.writer,
     pointer_word_index,
     element_count,
     data_words,
@@ -279,54 +287,54 @@ pub fn StructBuilder::init_composite_list(
 }
 
 ///|
-pub fn StructBuilder::set_text(
-  self : StructBuilder,
+pub fn StructWriter::set_text(
+  self : StructWriter,
   index : Int,
   text : String,
 ) -> Unit raise CapnpError {
   let bytes = @encoding/utf8.encode(text)
-  let list = StructBuilder::init_list(
+  let list = StructWriter::init_list(
     self,
     index,
     ListElementKind::Byte1,
     bytes.length() + 1,
   )
   for i = 0; i < bytes.length(); i = i + 1 {
-    ListBuilder::set_uint8(list, i, bytes[i])
+    ListWriter::set_uint8(list, i, bytes[i])
   }
-  ListBuilder::set_uint8(list, bytes.length(), 0)
+  ListWriter::set_uint8(list, bytes.length(), 0)
 }
 
 ///|
-pub fn StructBuilder::set_data(
-  self : StructBuilder,
+pub fn StructWriter::set_data(
+  self : StructWriter,
   index : Int,
   data : BytesView,
 ) -> Unit raise CapnpError {
-  let list = StructBuilder::init_list(
+  let list = StructWriter::init_list(
     self,
     index,
     ListElementKind::Byte1,
     data.length(),
   )
   for i = 0; i < data.length(); i = i + 1 {
-    ListBuilder::set_uint8(list, i, data[i])
+    ListWriter::set_uint8(list, i, data[i])
   }
 }
 
 ///|
-pub fn ListBuilder::length(self : ListBuilder) -> Int {
+pub fn ListWriter::length(self : ListWriter) -> Int {
   self.length
 }
 
 ///|
-pub fn ListBuilder::element_kind(self : ListBuilder) -> ListElementKind {
+pub fn ListWriter::element_kind(self : ListWriter) -> ListElementKind {
   self.element_kind
 }
 
 ///|
-pub fn ListBuilder::set_bool(
-  self : ListBuilder,
+pub fn ListWriter::set_bool(
+  self : ListWriter,
   index : Int,
   value : Bool,
 ) -> Unit raise CapnpError {
@@ -335,156 +343,154 @@ pub fn ListBuilder::set_bool(
   let bit_offset = index
   let byte_offset = self.data_start_byte + bit_offset / 8
   let bit = bit_offset % 8
-  let current = self.builder.segment.data[byte_offset].to_uint64().to_uint()
+  let current = self.writer.segment.data[byte_offset].to_uint64().to_uint()
   let mask = (1 << bit).reinterpret_as_uint()
   let updated = if value { current | mask } else { current & mask.lnot() }
-  self.builder.segment.data[byte_offset] = (updated & 0xff)
-    .to_uint64()
-    .to_byte()
+  self.writer.segment.data[byte_offset] = (updated & 0xff).to_uint64().to_byte()
 }
 
 ///|
-pub fn ListBuilder::set_int8(
-  self : ListBuilder,
+pub fn ListWriter::set_int8(
+  self : ListWriter,
   index : Int,
   value : Int,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte1)
   ensure_list_index(self, index)
   let offset = self.data_start_byte + index
-  write_i8_le(self.builder.segment.data, offset, value)
+  write_i8_le(self.writer.segment.data, offset, value)
 }
 
 ///|
-pub fn ListBuilder::set_uint8(
-  self : ListBuilder,
+pub fn ListWriter::set_uint8(
+  self : ListWriter,
   index : Int,
   value : Byte,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte1)
   ensure_list_index(self, index)
   let offset = self.data_start_byte + index
-  write_u8_le(self.builder.segment.data, offset, value.to_uint())
+  write_u8_le(self.writer.segment.data, offset, value.to_uint())
 }
 
 ///|
-pub fn ListBuilder::set_int16(
-  self : ListBuilder,
+pub fn ListWriter::set_int16(
+  self : ListWriter,
   index : Int,
   value : Int16,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte2)
   ensure_list_index(self, index)
   let offset = self.data_start_byte + index * 2
-  write_i16_le(self.builder.segment.data, offset, value)
+  write_i16_le(self.writer.segment.data, offset, value)
 }
 
 ///|
-pub fn ListBuilder::set_uint16(
-  self : ListBuilder,
+pub fn ListWriter::set_uint16(
+  self : ListWriter,
   index : Int,
   value : UInt16,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte2)
   ensure_list_index(self, index)
   let offset = self.data_start_byte + index * 2
-  write_u16_le(self.builder.segment.data, offset, value)
+  write_u16_le(self.writer.segment.data, offset, value)
 }
 
 ///|
-pub fn ListBuilder::set_int32(
-  self : ListBuilder,
+pub fn ListWriter::set_int32(
+  self : ListWriter,
   index : Int,
   value : Int,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte4)
   ensure_list_index(self, index)
   let offset = self.data_start_byte + index * 4
-  write_i32_le(self.builder.segment.data, offset, value)
+  write_i32_le(self.writer.segment.data, offset, value)
 }
 
 ///|
-pub fn ListBuilder::set_uint32(
-  self : ListBuilder,
+pub fn ListWriter::set_uint32(
+  self : ListWriter,
   index : Int,
   value : UInt,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte4)
   ensure_list_index(self, index)
   let offset = self.data_start_byte + index * 4
-  write_u32_le(self.builder.segment.data, offset, value)
+  write_u32_le(self.writer.segment.data, offset, value)
 }
 
 ///|
-pub fn ListBuilder::set_int64(
-  self : ListBuilder,
+pub fn ListWriter::set_int64(
+  self : ListWriter,
   index : Int,
   value : Int64,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte8)
   ensure_list_index(self, index)
   let offset = self.data_start_byte + index * 8
-  write_i64_le(self.builder.segment.data, offset, value)
+  write_i64_le(self.writer.segment.data, offset, value)
 }
 
 ///|
-pub fn ListBuilder::set_uint64(
-  self : ListBuilder,
+pub fn ListWriter::set_uint64(
+  self : ListWriter,
   index : Int,
   value : UInt64,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte8)
   ensure_list_index(self, index)
   let offset = self.data_start_byte + index * 8
-  write_u64_le(self.builder.segment.data, offset, value)
+  write_u64_le(self.writer.segment.data, offset, value)
 }
 
 ///|
-pub fn ListBuilder::set_float32(
-  self : ListBuilder,
+pub fn ListWriter::set_float32(
+  self : ListWriter,
   index : Int,
   value : Float,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte4)
   ensure_list_index(self, index)
   let offset = self.data_start_byte + index * 4
-  write_f32_le(self.builder.segment.data, offset, value)
+  write_f32_le(self.writer.segment.data, offset, value)
 }
 
 ///|
-pub fn ListBuilder::set_float64(
-  self : ListBuilder,
+pub fn ListWriter::set_float64(
+  self : ListWriter,
   index : Int,
   value : Double,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte8)
   ensure_list_index(self, index)
   let offset = self.data_start_byte + index * 8
-  write_f64_le(self.builder.segment.data, offset, value)
+  write_f64_le(self.writer.segment.data, offset, value)
 }
 
 ///|
-pub fn ListBuilder::set_null(
-  self : ListBuilder,
+pub fn ListWriter::set_null(
+  self : ListWriter,
   index : Int,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Pointer)
   ensure_list_index(self, index)
-  MessageBuilder::write_word(self.builder, self.data_start_word + index, 0)
+  MessageWriter::write_word(self.writer, self.data_start_word + index, 0)
 }
 
 ///|
-pub fn ListBuilder::init_struct(
-  self : ListBuilder,
+pub fn ListWriter::init_struct(
+  self : ListWriter,
   index : Int,
   data_words : Int,
   ptr_words : Int,
-) -> StructBuilder raise CapnpError {
+) -> StructWriter raise CapnpError {
   ensure_list_kind(self, ListElementKind::Pointer)
   ensure_list_index(self, index)
   let pointer_word_index = self.data_start_word + index
-  let start_word = MessageBuilder::alloc_words(
-    self.builder,
+  let start_word = MessageWriter::alloc_words(
+    self.writer,
     data_words + ptr_words,
   )
   let offset = start_word - (pointer_word_index + 1)
@@ -493,9 +499,9 @@ pub fn ListBuilder::init_struct(
     data_words.to_uint16(),
     ptr_words.to_uint16(),
   )
-  MessageBuilder::write_word(self.builder, pointer_word_index, pointer)
-  StructBuilder::{
-    builder: self.builder,
+  MessageWriter::write_word(self.writer, pointer_word_index, pointer)
+  StructWriter::{
+    writer: self.writer,
     data_start_word: start_word,
     data_words,
     ptr_start_word: start_word + data_words,
@@ -504,16 +510,16 @@ pub fn ListBuilder::init_struct(
 }
 
 ///|
-pub fn ListBuilder::init_list(
-  self : ListBuilder,
+pub fn ListWriter::init_list(
+  self : ListWriter,
   index : Int,
   kind : ListElementKind,
   length : Int,
-) -> ListBuilder raise CapnpError {
+) -> ListWriter raise CapnpError {
   ensure_list_kind(self, ListElementKind::Pointer)
   ensure_list_index(self, index)
-  MessageBuilder::init_list_at(
-    self.builder,
+  MessageWriter::init_list_at(
+    self.writer,
     self.data_start_word + index,
     kind,
     length,
@@ -521,17 +527,17 @@ pub fn ListBuilder::init_list(
 }
 
 ///|
-pub fn ListBuilder::init_composite_list(
-  self : ListBuilder,
+pub fn ListWriter::init_composite_list(
+  self : ListWriter,
   index : Int,
   element_count : Int,
   data_words : Int,
   ptr_words : Int,
-) -> ListBuilder raise CapnpError {
+) -> ListWriter raise CapnpError {
   ensure_list_kind(self, ListElementKind::Pointer)
   ensure_list_index(self, index)
-  MessageBuilder::init_composite_list_at(
-    self.builder,
+  MessageWriter::init_composite_list_at(
+    self.writer,
     self.data_start_word + index,
     element_count,
     data_words,
@@ -540,54 +546,54 @@ pub fn ListBuilder::init_composite_list(
 }
 
 ///|
-pub fn ListBuilder::set_text(
-  self : ListBuilder,
+pub fn ListWriter::set_text(
+  self : ListWriter,
   index : Int,
   text : String,
 ) -> Unit raise CapnpError {
   let bytes = @encoding/utf8.encode(text)
-  let list = ListBuilder::init_list(
+  let list = ListWriter::init_list(
     self,
     index,
     ListElementKind::Byte1,
     bytes.length() + 1,
   )
   for i = 0; i < bytes.length(); i = i + 1 {
-    ListBuilder::set_uint8(list, i, bytes[i])
+    ListWriter::set_uint8(list, i, bytes[i])
   }
-  ListBuilder::set_uint8(list, bytes.length(), 0)
+  ListWriter::set_uint8(list, bytes.length(), 0)
 }
 
 ///|
-pub fn ListBuilder::set_data(
-  self : ListBuilder,
+pub fn ListWriter::set_data(
+  self : ListWriter,
   index : Int,
   data : BytesView,
 ) -> Unit raise CapnpError {
-  let list = ListBuilder::init_list(
+  let list = ListWriter::init_list(
     self,
     index,
     ListElementKind::Byte1,
     data.length(),
   )
   for i = 0; i < data.length(); i = i + 1 {
-    ListBuilder::set_uint8(list, i, data[i])
+    ListWriter::set_uint8(list, i, data[i])
   }
 }
 
 ///|
-pub fn ListBuilder::struct_at(
-  self : ListBuilder,
+pub fn ListWriter::struct_at(
+  self : ListWriter,
   index : Int,
-) -> StructBuilder raise CapnpError {
+) -> StructWriter raise CapnpError {
   if self.element_kind != ListElementKind::Composite {
     raise CapnpError::InvalidList("Expected composite list")
   }
   ensure_list_index(self, index)
   let element_words = self.struct_data_words + self.struct_ptr_words
   let element_word = self.data_start_word + index * element_words
-  StructBuilder::{
-    builder: self.builder,
+  StructWriter::{
+    writer: self.writer,
     data_start_word: element_word,
     data_words: self.struct_data_words,
     ptr_start_word: element_word + self.struct_data_words,
@@ -596,7 +602,7 @@ pub fn ListBuilder::struct_at(
 }
 
 ///|
-fn MessageBuilder::alloc_words(self : MessageBuilder, count : Int) -> Int {
+fn MessageWriter::alloc_words(self : MessageWriter, count : Int) -> Int {
   let start = self.segment.next_word
   self.segment.next_word = self.segment.next_word + count
   let needed = self.segment.next_word * 8
@@ -607,8 +613,8 @@ fn MessageBuilder::alloc_words(self : MessageBuilder, count : Int) -> Int {
 }
 
 ///|
-fn MessageBuilder::write_word(
-  self : MessageBuilder,
+fn MessageWriter::write_word(
+  self : MessageWriter,
   word_index : Int,
   word : UInt64,
 ) -> Unit {
@@ -617,12 +623,12 @@ fn MessageBuilder::write_word(
 }
 
 ///|
-fn MessageBuilder::init_list_at(
-  self : MessageBuilder,
+fn MessageWriter::init_list_at(
+  self : MessageWriter,
   pointer_word_index : Int,
   kind : ListElementKind,
   length : Int,
-) -> ListBuilder raise CapnpError {
+) -> ListWriter raise CapnpError {
   if length < 0 {
     raise CapnpError::InvalidData("Negative list length")
   }
@@ -631,9 +637,9 @@ fn MessageBuilder::init_list_at(
       raise CapnpError::InvalidList("Use init_composite_list for composite")
     ListElementKind::Void => {
       let pointer = encode_list_pointer(0, kind, length.to_uint64().to_uint())
-      MessageBuilder::write_word(self, pointer_word_index, pointer)
-      ListBuilder::{
-        builder: self,
+      MessageWriter::write_word(self, pointer_word_index, pointer)
+      ListWriter::{
+        writer: self,
         element_kind: kind,
         length,
         data_start_word: pointer_word_index + 1,
@@ -646,16 +652,16 @@ fn MessageBuilder::init_list_at(
     ListElementKind::Bit1 => {
       let byte_count = (length + 7) / 8
       let word_count = (byte_count + 7) / 8
-      let start_word = MessageBuilder::alloc_words(self, word_count)
+      let start_word = MessageWriter::alloc_words(self, word_count)
       let offset = start_word - (pointer_word_index + 1)
       let pointer = encode_list_pointer(
         offset,
         kind,
         length.to_uint64().to_uint(),
       )
-      MessageBuilder::write_word(self, pointer_word_index, pointer)
-      ListBuilder::{
-        builder: self,
+      MessageWriter::write_word(self, pointer_word_index, pointer)
+      ListWriter::{
+        writer: self,
         element_kind: kind,
         length,
         data_start_word: start_word,
@@ -667,16 +673,16 @@ fn MessageBuilder::init_list_at(
     }
     ListElementKind::Byte1 => {
       let word_count = (length + 7) / 8
-      let start_word = MessageBuilder::alloc_words(self, word_count)
+      let start_word = MessageWriter::alloc_words(self, word_count)
       let offset = start_word - (pointer_word_index + 1)
       let pointer = encode_list_pointer(
         offset,
         kind,
         length.to_uint64().to_uint(),
       )
-      MessageBuilder::write_word(self, pointer_word_index, pointer)
-      ListBuilder::{
-        builder: self,
+      MessageWriter::write_word(self, pointer_word_index, pointer)
+      ListWriter::{
+        writer: self,
         element_kind: kind,
         length,
         data_start_word: start_word,
@@ -689,16 +695,16 @@ fn MessageBuilder::init_list_at(
     ListElementKind::Byte2 => {
       let byte_count = length * 2
       let word_count = (byte_count + 7) / 8
-      let start_word = MessageBuilder::alloc_words(self, word_count)
+      let start_word = MessageWriter::alloc_words(self, word_count)
       let offset = start_word - (pointer_word_index + 1)
       let pointer = encode_list_pointer(
         offset,
         kind,
         length.to_uint64().to_uint(),
       )
-      MessageBuilder::write_word(self, pointer_word_index, pointer)
-      ListBuilder::{
-        builder: self,
+      MessageWriter::write_word(self, pointer_word_index, pointer)
+      ListWriter::{
+        writer: self,
         element_kind: kind,
         length,
         data_start_word: start_word,
@@ -711,16 +717,16 @@ fn MessageBuilder::init_list_at(
     ListElementKind::Byte4 => {
       let byte_count = length * 4
       let word_count = (byte_count + 7) / 8
-      let start_word = MessageBuilder::alloc_words(self, word_count)
+      let start_word = MessageWriter::alloc_words(self, word_count)
       let offset = start_word - (pointer_word_index + 1)
       let pointer = encode_list_pointer(
         offset,
         kind,
         length.to_uint64().to_uint(),
       )
-      MessageBuilder::write_word(self, pointer_word_index, pointer)
-      ListBuilder::{
-        builder: self,
+      MessageWriter::write_word(self, pointer_word_index, pointer)
+      ListWriter::{
+        writer: self,
         element_kind: kind,
         length,
         data_start_word: start_word,
@@ -733,16 +739,16 @@ fn MessageBuilder::init_list_at(
     ListElementKind::Byte8 => {
       let byte_count = length * 8
       let word_count = (byte_count + 7) / 8
-      let start_word = MessageBuilder::alloc_words(self, word_count)
+      let start_word = MessageWriter::alloc_words(self, word_count)
       let offset = start_word - (pointer_word_index + 1)
       let pointer = encode_list_pointer(
         offset,
         kind,
         length.to_uint64().to_uint(),
       )
-      MessageBuilder::write_word(self, pointer_word_index, pointer)
-      ListBuilder::{
-        builder: self,
+      MessageWriter::write_word(self, pointer_word_index, pointer)
+      ListWriter::{
+        writer: self,
         element_kind: kind,
         length,
         data_start_word: start_word,
@@ -755,16 +761,16 @@ fn MessageBuilder::init_list_at(
     ListElementKind::Pointer => {
       let byte_count = length * 8
       let word_count = (byte_count + 7) / 8
-      let start_word = MessageBuilder::alloc_words(self, word_count)
+      let start_word = MessageWriter::alloc_words(self, word_count)
       let offset = start_word - (pointer_word_index + 1)
       let pointer = encode_list_pointer(
         offset,
         kind,
         length.to_uint64().to_uint(),
       )
-      MessageBuilder::write_word(self, pointer_word_index, pointer)
-      ListBuilder::{
-        builder: self,
+      MessageWriter::write_word(self, pointer_word_index, pointer)
+      ListWriter::{
+        writer: self,
         element_kind: kind,
         length,
         data_start_word: start_word,
@@ -778,34 +784,34 @@ fn MessageBuilder::init_list_at(
 }
 
 ///|
-fn MessageBuilder::init_composite_list_at(
-  self : MessageBuilder,
+fn MessageWriter::init_composite_list_at(
+  self : MessageWriter,
   pointer_word_index : Int,
   element_count : Int,
   data_words : Int,
   ptr_words : Int,
-) -> ListBuilder raise CapnpError {
+) -> ListWriter raise CapnpError {
   if element_count < 0 {
     raise CapnpError::InvalidList("Negative composite list length")
   }
   let element_words = data_words + ptr_words
   let total_words = 1 + element_count * element_words
-  let start_word = MessageBuilder::alloc_words(self, total_words)
+  let start_word = MessageWriter::alloc_words(self, total_words)
   let offset = start_word - (pointer_word_index + 1)
   let pointer = encode_list_pointer(
     offset,
     ListElementKind::Composite,
     total_words.to_uint64().to_uint(),
   )
-  MessageBuilder::write_word(self, pointer_word_index, pointer)
+  MessageWriter::write_word(self, pointer_word_index, pointer)
   let tag = encode_struct_pointer(
     element_count,
     data_words.to_uint16(),
     ptr_words.to_uint16(),
   )
-  MessageBuilder::write_word(self, start_word, tag)
-  ListBuilder::{
-    builder: self,
+  MessageWriter::write_word(self, start_word, tag)
+  ListWriter::{
+    writer: self,
     element_kind: ListElementKind::Composite,
     length: element_count,
     data_start_word: start_word + 1,
@@ -817,40 +823,37 @@ fn MessageBuilder::init_composite_list_at(
 }
 
 ///|
-fn pointer_index(builder : StructBuilder, index : Int) -> Int raise CapnpError {
-  if index < 0 || index >= builder.ptr_words {
+fn pointer_index(writer : StructWriter, index : Int) -> Int raise CapnpError {
+  if index < 0 || index >= writer.ptr_words {
     raise CapnpError::InvalidPointer("Pointer index out of range")
   }
-  builder.ptr_start_word + index
+  writer.ptr_start_word + index
 }
 
 ///|
 fn set_pointer_word(
-  builder : StructBuilder,
+  writer : StructWriter,
   index : Int,
   word : UInt64,
 ) -> Unit raise CapnpError {
-  let pointer_word_index = pointer_index(builder, index)
-  MessageBuilder::write_word(builder.builder, pointer_word_index, word)
+  let pointer_word_index = pointer_index(writer, index)
+  MessageWriter::write_word(writer.writer, pointer_word_index, word)
 }
 
 ///|
 fn check_struct_bounds(
-  builder : StructBuilder,
+  writer : StructWriter,
   offset : Int,
   size : Int,
 ) -> Unit raise CapnpError {
-  let limit = builder.data_words * 8
+  let limit = writer.data_words * 8
   if offset < 0 || offset + size > limit {
     raise CapnpError::InvalidData("Struct data offset out of range")
   }
 }
 
 ///|
-fn ensure_list_index(
-  reader : ListBuilder,
-  index : Int,
-) -> Unit raise CapnpError {
+fn ensure_list_index(reader : ListWriter, index : Int) -> Unit raise CapnpError {
   if index < 0 || index >= reader.length {
     raise CapnpError::InvalidList("List index out of range")
   }
@@ -858,7 +861,7 @@ fn ensure_list_index(
 
 ///|
 fn ensure_list_kind(
-  reader : ListBuilder,
+  reader : ListWriter,
   expected : ListElementKind,
 ) -> Unit raise CapnpError {
   if reader.element_kind != expected {

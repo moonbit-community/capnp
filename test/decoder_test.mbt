@@ -1,8 +1,8 @@
 ///|
 test "decode_primitives_fixture" {
   let bytes = primitives_fixture()
-  let reader = @capnp.Reader::from_bytes(bytes[:])
-  let root = @capnp.Reader::root(reader).as_struct()
+  let decoder = @capnp.Decoder::from_bytes(bytes[:])
+  let root = decoder.root().as_struct()
   let snapshot = (
     root.read_bool(0),
     root.read_int8(1),
@@ -41,8 +41,8 @@ test "decode_primitives_fixture" {
 ///|
 test "decode_list_fixture" {
   let bytes = list_fixture()
-  let reader = @capnp.Reader::from_bytes(bytes[:])
-  let root = @capnp.Reader::root(reader).as_struct()
+  let decoder = @capnp.Decoder::from_bytes(bytes[:])
+  let root = decoder.root().as_struct()
   let bytes_list = root.read_list(0)
   let byte_values : Array[Int] = []
   for i = 0; i < bytes_list.length(); i = i + 1 {
@@ -91,8 +91,8 @@ test "decode_list_fixture" {
 ///|
 test "decode_complex_fixture" {
   let bytes = complex_fixture()
-  let reader = @capnp.Reader::from_bytes(bytes[:])
-  let root = @capnp.Reader::root(reader).as_struct()
+  let decoder = @capnp.Decoder::from_bytes(bytes[:])
+  let root = decoder.root().as_struct()
   let id = root.read_uint64(0)
   let value = root.read_float64(8)
   let name = root.read_text(0)
