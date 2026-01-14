@@ -31,13 +31,6 @@ pub fn Decoder::from_bytes(BytesView, traversal_limit? : Int) -> Self raise Capn
 pub fn[T : IOReader] Decoder::from_reader(T, traversal_limit? : Int) -> Self raise
 pub fn Decoder::root(Self) -> Pointer raise CapnpError
 
-pub(all) struct LimitedReader[T] {
-  reader : T
-  mut limit : Int?
-}
-pub fn[T] LimitedReader::new(T, limit? : Int) -> Self[T]
-pub impl[T : IOReader] IOReader for LimitedReader[T]
-
 type ListDecoder
 pub fn ListDecoder::element_kind(Self) -> ListElementKind
 pub fn ListDecoder::get_bool(Self, Int) -> Bool raise CapnpError

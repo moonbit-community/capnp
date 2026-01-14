@@ -45,39 +45,6 @@ pub impl IOReader for BytesReader with read(
 }
 
 ///|
-pub(all) struct LimitedReader[T] {
-  reader : T
-  mut limit : Int?
-}
-
-///|
-pub fn[T] LimitedReader::new(reader : T, limit? : Int) -> LimitedReader[T] {
-  { reader, limit }
-}
-
-///|
-pub impl[T : IOReader] IOReader for LimitedReader[T] with read(
-  self,
-  bytes : FixedArray[Byte],
-  offset? : Int = 0,
-  max_length? : Int = bytes.length() - offset,
-) -> Int? {
-  if self.limit is Some(0) {
-    return None
-  }
-  let max_length = if self.limit is Some(limit) {
-    @cmp.minimum(limit, max_length)
-  } else {
-    max_length
-  }
-  let read_length = self.reader.read(bytes, offset~, max_length~)
-  if read_length is Some(length) && self.limit is Some(limit) {
-    self.limit = Some(limit - length)
-  }
-  read_length
-}
-
-///|
 pub impl IOWriter for @buffer.Buffer with write(self, bytes : BytesView) raise {
   self.write_bytesview(bytes)
 }

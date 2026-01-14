@@ -25,16 +25,13 @@ struct ListWriter {
 
 ///|
 priv struct WriterSegment {
-  data : Array[Byte]
+  mut data : FixedArray[Byte]
   mut next_word : Int
 }
 
 ///|
 pub fn MessageWriter::new() -> MessageWriter {
-  let data : Array[Byte] = []
-  for _i = 0; _i < 8; _i = _i + 1 {
-    data.push(0)
-  }
+  let data = FixedArray::make(8, (0 : Byte))
   MessageWriter::{ segment: WriterSegment::{ data, next_word: 1 } }
 }
 
@@ -72,8 +69,9 @@ pub fn MessageWriter::init_root_list(
 
 ///|
 fn MessageWriter::to_message(self : MessageWriter) -> Message {
-  let bytes = Bytes::from_array(self.segment.data)
-  let segment = Segment::{ data: bytes[0:bytes.length()] }
+  let byte_len = self.segment.next_word * 8
+  let bytes = Bytes::from_array(self.segment.data[:byte_len])
+  let segment = Segment::{ data: bytes[:] }
   Message::from_segments([segment])
 }
 
@@ -605,9 +603,7 @@ fn MessageWriter::alloc_words(self : MessageWriter, count : Int) -> Int {
   let start = self.segment.next_word
   self.segment.next_word = self.segment.next_word + count
   let needed = self.segment.next_word * 8
-  while self.segment.data.length() < needed {
-    self.segment.data.push(0)
-  }
+  ensure_capacity(self.segment, needed)
   start
 }
 
@@ -619,6 +615,23 @@ fn MessageWriter::write_word(
 ) -> Unit {
   let offset = word_index * 8
   write_u64_le(self.segment.data, offset, word)
+}
+
+///|
+fn ensure_capacity(segment : WriterSegment, needed : Int) -> Unit {
+  if needed <= segment.data.length() {
+    return
+  }
+  let mut new_len = segment.data.length()
+  if new_len <= 0 {
+    new_len = 1
+  }
+  while new_len < needed {
+    new_len = new_len * 2
+  }
+  let new_data = FixedArray::make(new_len, (0 : Byte))
+  segment.data.blit_to(new_data, len=segment.data.length())
+  segment.data = new_data
 }
 
 ///|

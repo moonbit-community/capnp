@@ -103,29 +103,29 @@ fn read_pointer(data : BytesView, offset : Int) -> UInt64 {
 }
 
 ///|
-fn write_u8_le(data : Array[Byte], offset : Int, value : UInt) -> Unit {
+fn write_u8_le(data : FixedArray[Byte], offset : Int, value : UInt) -> Unit {
   data[offset] = (value & 0xff).to_uint64().to_byte()
 }
 
 ///|
-fn write_i8_le(data : Array[Byte], offset : Int, value : Int) -> Unit {
+fn write_i8_le(data : FixedArray[Byte], offset : Int, value : Int) -> Unit {
   data[offset] = (value & 0xff).to_uint64().to_byte()
 }
 
 ///|
-fn write_u16_le(data : Array[Byte], offset : Int, value : UInt16) -> Unit {
+fn write_u16_le(data : FixedArray[Byte], offset : Int, value : UInt16) -> Unit {
   data[offset] = (value & 0xff).to_uint64().to_byte()
   data[offset + 1] = ((value >> 8) & 0xff).to_uint64().to_byte()
 }
 
 ///|
-fn write_i16_le(data : Array[Byte], offset : Int, value : Int16) -> Unit {
+fn write_i16_le(data : FixedArray[Byte], offset : Int, value : Int16) -> Unit {
   let v = value.reinterpret_as_uint16()
   write_u16_le(data, offset, v)
 }
 
 ///|
-fn write_u32_le(data : Array[Byte], offset : Int, value : UInt) -> Unit {
+fn write_u32_le(data : FixedArray[Byte], offset : Int, value : UInt) -> Unit {
   data[offset] = (value & 0xff).to_uint64().to_byte()
   data[offset + 1] = ((value >> 8) & 0xff).to_uint64().to_byte()
   data[offset + 2] = ((value >> 16) & 0xff).to_uint64().to_byte()
@@ -133,7 +133,7 @@ fn write_u32_le(data : Array[Byte], offset : Int, value : UInt) -> Unit {
 }
 
 ///|
-fn write_i32_le(data : Array[Byte], offset : Int, value : Int) -> Unit {
+fn write_i32_le(data : FixedArray[Byte], offset : Int, value : Int) -> Unit {
   data[offset] = (value & 0xff).to_uint64().to_byte()
   data[offset + 1] = ((value >> 8) & 0xff).to_uint64().to_byte()
   data[offset + 2] = ((value >> 16) & 0xff).to_uint64().to_byte()
@@ -141,7 +141,7 @@ fn write_i32_le(data : Array[Byte], offset : Int, value : Int) -> Unit {
 }
 
 ///|
-fn write_u64_le(data : Array[Byte], offset : Int, value : UInt64) -> Unit {
+fn write_u64_le(data : FixedArray[Byte], offset : Int, value : UInt64) -> Unit {
   data[offset] = (value & 0xff).to_byte()
   data[offset + 1] = ((value >> 8) & 0xff).to_byte()
   data[offset + 2] = ((value >> 16) & 0xff).to_byte()
@@ -153,19 +153,19 @@ fn write_u64_le(data : Array[Byte], offset : Int, value : UInt64) -> Unit {
 }
 
 ///|
-fn write_i64_le(data : Array[Byte], offset : Int, value : Int64) -> Unit {
+fn write_i64_le(data : FixedArray[Byte], offset : Int, value : Int64) -> Unit {
   let v = value.reinterpret_as_uint64()
   write_u64_le(data, offset, v)
 }
 
 ///|
-fn write_f32_le(data : Array[Byte], offset : Int, value : Float) -> Unit {
+fn write_f32_le(data : FixedArray[Byte], offset : Int, value : Float) -> Unit {
   let bits = value.reinterpret_as_uint()
   write_u32_le(data, offset, bits)
 }
 
 ///|
-fn write_f64_le(data : Array[Byte], offset : Int, value : Double) -> Unit {
+fn write_f64_le(data : FixedArray[Byte], offset : Int, value : Double) -> Unit {
   let bits = value.reinterpret_as_uint64()
   write_u64_le(data, offset, bits)
 }
