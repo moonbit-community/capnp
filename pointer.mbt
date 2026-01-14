@@ -11,33 +11,33 @@ pub(all) enum ListElementKind {
 } derive(ToJson, Show, Eq)
 
 ///|
-pub struct StructPointer {
+priv struct StructPointer {
   offset_words : Int
   data_words : UInt16
   ptr_words : UInt16
 }
 
 ///|
-pub struct ListPointer {
+priv struct ListPointer {
   offset_words : Int
   element_kind : ListElementKind
   size : UInt
 }
 
 ///|
-pub struct FarPointer {
+priv struct FarPointer {
   offset_words : UInt
   segment_id : UInt
   two_word : Bool
 }
 
 ///|
-pub struct CapabilityPointer {
+priv struct CapabilityPointer {
   index : UInt
 }
 
 ///|
-pub enum PointerWord {
+priv enum PointerWord {
   Struct(StructPointer)
   List(ListPointer)
   Far(FarPointer)
@@ -46,7 +46,7 @@ pub enum PointerWord {
 }
 
 ///|
-pub fn parse_pointer(word : UInt64) -> PointerWord {
+fn parse_pointer(word : UInt64) -> PointerWord {
   let kind = (word & 0x3).to_uint()
   match kind {
     0 => {
@@ -107,7 +107,7 @@ pub fn parse_pointer(word : UInt64) -> PointerWord {
 }
 
 ///|
-pub fn element_size_to_kind(size : UInt) -> ListElementKind {
+fn element_size_to_kind(size : UInt) -> ListElementKind {
   if size == 0 {
     ListElementKind::Void
   } else if size == 1 {
@@ -128,7 +128,7 @@ pub fn element_size_to_kind(size : UInt) -> ListElementKind {
 }
 
 ///|
-pub fn kind_to_element_size(kind : ListElementKind) -> UInt {
+fn kind_to_element_size(kind : ListElementKind) -> UInt {
   match kind {
     ListElementKind::Void => 0
     ListElementKind::Bit1 => 1
@@ -142,7 +142,7 @@ pub fn kind_to_element_size(kind : ListElementKind) -> UInt {
 }
 
 ///|
-pub fn encode_struct_pointer(
+fn encode_struct_pointer(
   offset_words : Int,
   data_words : UInt16,
   ptr_words : UInt16,
@@ -157,7 +157,7 @@ pub fn encode_struct_pointer(
 }
 
 ///|
-pub fn encode_list_pointer(
+fn encode_list_pointer(
   offset_words : Int,
   kind : ListElementKind,
   size : UInt,
@@ -171,19 +171,3 @@ pub fn encode_list_pointer(
 }
 
 ///|
-pub fn encode_far_pointer(
-  offset_words : UInt,
-  segment_id : UInt,
-  two_word : Bool,
-) -> UInt64 {
-  let flag : UInt64 = if two_word { 1 } else { 0 }
-  2 |
-  (flag << 2) |
-  ((offset_words & 0x1fffffff).to_uint64() << 3) |
-  (segment_id.to_uint64() << 32)
-}
-
-///|
-pub fn encode_capability_pointer(index : UInt) -> UInt64 {
-  3 | (index.to_uint64() << 32)
-}

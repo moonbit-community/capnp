@@ -3,9 +3,9 @@ const DEFAULT_TRAVERSAL_LIMIT_WORDS : Int = 64 * 1024 * 1024
 
 ///|
 pub struct Decoder {
-  message : Message
-  traversal_limit : Int
-  mut traversed : Int
+  priv message : Message
+  priv traversal_limit : Int
+  priv mut traversed : Int
 }
 
 ///|
@@ -18,28 +18,27 @@ pub enum Pointer {
 
 ///|
 pub struct StructDecoder {
-  decoder : Decoder
-  segment : Segment
-  data : BytesView
-  ptr_start_word : Int
-  ptr_count : Int
+  priv decoder : Decoder
+  priv segment : Segment
+  priv data : BytesView
+  priv ptr_start_word : Int
+  priv ptr_count : Int
 }
 
 ///|
 pub struct ListDecoder {
-  decoder : Decoder
-  segment : Segment
-  element_kind : ListElementKind
-  length : Int
-  data_start_word : Int
-  data_start_byte : Int
-  element_size_bytes : Int
-  struct_data_words : Int
-  struct_ptr_words : Int
+  priv decoder : Decoder
+  priv segment : Segment
+  priv element_kind : ListElementKind
+  priv length : Int
+  priv data_start_word : Int
+  priv data_start_byte : Int
+  priv struct_data_words : Int
+  priv struct_ptr_words : Int
 }
 
 ///|
-pub fn Decoder::new(
+fn Decoder::new(
   message : Message,
   traversal_limit? : Int = DEFAULT_TRAVERSAL_LIMIT_WORDS,
 ) -> Decoder {
@@ -64,10 +63,10 @@ pub fn[T : IOReader] Decoder::from_reader(
 
 ///|
 pub fn Decoder::root(self : Decoder) -> Pointer raise CapnpError {
-  if self.message.segments.length() == 0 {
+  if Message::segment_count(self.message) == 0 {
     raise CapnpError::Message("Message has no segments")
   }
-  let first_segment = self.message.segments[0]
+  let first_segment = Message::segment_at(self.message, 0)
   Decoder::read_pointer_at(self, first_segment, 0)
 }
 
@@ -555,12 +554,12 @@ fn Decoder::resolve_far_pointer(
   far_ptr : FarPointer,
 ) -> (Segment, Int, PointerWord, UInt64?) raise CapnpError {
   let target_id = far_ptr.segment_id.reinterpret_as_int()
-  if target_id < 0 || target_id >= self.message.segments.length() {
+  if target_id < 0 || target_id >= Message::segment_count(self.message) {
     raise CapnpError::InvalidPointer(
       "Far pointer refers to non-existent segment",
     )
   }
-  let target_seg = self.message.segments[target_id]
+  let target_seg = Message::segment_at(self.message, target_id)
   let landing_index = far_ptr.offset_words.reinterpret_as_int()
   let landing_byte = landing_index * 8
   if landing_byte + 8 > target_seg.data.length() {
@@ -650,7 +649,6 @@ fn Decoder::decode_list(
         length: ptr.size.reinterpret_as_int(),
         data_start_word,
         data_start_byte,
-        element_size_bytes: 0,
         struct_data_words: 0,
         struct_ptr_words: 0,
       }
@@ -672,7 +670,6 @@ fn Decoder::decode_list(
         length: count,
         data_start_word,
         data_start_byte,
-        element_size_bytes: 1,
         struct_data_words: 0,
         struct_ptr_words: 0,
       }
@@ -693,7 +690,6 @@ fn Decoder::decode_list(
         length: count,
         data_start_word,
         data_start_byte,
-        element_size_bytes: 1,
         struct_data_words: 0,
         struct_ptr_words: 0,
       }
@@ -715,7 +711,6 @@ fn Decoder::decode_list(
         length: count,
         data_start_word,
         data_start_byte,
-        element_size_bytes: 2,
         struct_data_words: 0,
         struct_ptr_words: 0,
       }
@@ -737,7 +732,6 @@ fn Decoder::decode_list(
         length: count,
         data_start_word,
         data_start_byte,
-        element_size_bytes: 4,
         struct_data_words: 0,
         struct_ptr_words: 0,
       }
@@ -759,7 +753,6 @@ fn Decoder::decode_list(
         length: count,
         data_start_word,
         data_start_byte,
-        element_size_bytes: 8,
         struct_data_words: 0,
         struct_ptr_words: 0,
       }
@@ -781,7 +774,6 @@ fn Decoder::decode_list(
         length: count,
         data_start_word,
         data_start_byte,
-        element_size_bytes: 8,
         struct_data_words: 0,
         struct_ptr_words: 0,
       }
@@ -831,7 +823,6 @@ fn Decoder::decode_list(
         length: element_count,
         data_start_word: list_start_word,
         data_start_byte: list_start_word * 8,
-        element_size_bytes: element_words * 8,
         struct_data_words: data_words,
         struct_ptr_words: ptr_words,
       }

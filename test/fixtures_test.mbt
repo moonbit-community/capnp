@@ -45,11 +45,6 @@ fn assert_bytes_eq(actual : Bytes, expected : Bytes) -> Unit raise {
 }
 
 ///|
-fn incrementing_data_8() -> Bytes {
-  Bytes::from_array([0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07])
-}
-
-///|
 fn empty_single_segment_message() -> Bytes {
   Bytes::from_array([0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00])
 }

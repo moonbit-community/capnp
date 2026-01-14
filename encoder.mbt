@@ -1,31 +1,30 @@
 ///|
 pub struct MessageWriter {
-  segment : WriterSegment
+  priv segment : WriterSegment
 }
 
 ///|
 pub struct StructWriter {
-  writer : MessageWriter
-  data_start_word : Int
-  data_words : Int
-  ptr_start_word : Int
-  ptr_words : Int
+  priv writer : MessageWriter
+  priv data_start_word : Int
+  priv data_words : Int
+  priv ptr_start_word : Int
+  priv ptr_words : Int
 }
 
 ///|
 pub struct ListWriter {
-  writer : MessageWriter
-  element_kind : ListElementKind
-  length : Int
-  data_start_word : Int
-  data_start_byte : Int
-  element_size_bytes : Int
-  struct_data_words : Int
-  struct_ptr_words : Int
+  priv writer : MessageWriter
+  priv element_kind : ListElementKind
+  priv length : Int
+  priv data_start_word : Int
+  priv data_start_byte : Int
+  priv struct_data_words : Int
+  priv struct_ptr_words : Int
 }
 
 ///|
-struct WriterSegment {
+priv struct WriterSegment {
   data : Array[Byte]
   mut next_word : Int
 }
@@ -72,10 +71,10 @@ pub fn MessageWriter::init_root_list(
 }
 
 ///|
-pub fn MessageWriter::to_message(self : MessageWriter) -> Message {
+fn MessageWriter::to_message(self : MessageWriter) -> Message {
   let bytes = Bytes::from_array(self.segment.data)
-  let segment = Segment::{ id: 0, data: bytes[0:bytes.length()] }
-  Message::{ segments: [segment] }
+  let segment = Segment::{ data: bytes[0:bytes.length()] }
+  Message::from_segments([segment])
 }
 
 ///|
@@ -644,7 +643,6 @@ fn MessageWriter::init_list_at(
         length,
         data_start_word: pointer_word_index + 1,
         data_start_byte: (pointer_word_index + 1) * 8,
-        element_size_bytes: 0,
         struct_data_words: 0,
         struct_ptr_words: 0,
       }
@@ -666,7 +664,6 @@ fn MessageWriter::init_list_at(
         length,
         data_start_word: start_word,
         data_start_byte: start_word * 8,
-        element_size_bytes: 1,
         struct_data_words: 0,
         struct_ptr_words: 0,
       }
@@ -687,7 +684,6 @@ fn MessageWriter::init_list_at(
         length,
         data_start_word: start_word,
         data_start_byte: start_word * 8,
-        element_size_bytes: 1,
         struct_data_words: 0,
         struct_ptr_words: 0,
       }
@@ -709,7 +705,6 @@ fn MessageWriter::init_list_at(
         length,
         data_start_word: start_word,
         data_start_byte: start_word * 8,
-        element_size_bytes: 2,
         struct_data_words: 0,
         struct_ptr_words: 0,
       }
@@ -731,7 +726,6 @@ fn MessageWriter::init_list_at(
         length,
         data_start_word: start_word,
         data_start_byte: start_word * 8,
-        element_size_bytes: 4,
         struct_data_words: 0,
         struct_ptr_words: 0,
       }
@@ -753,7 +747,6 @@ fn MessageWriter::init_list_at(
         length,
         data_start_word: start_word,
         data_start_byte: start_word * 8,
-        element_size_bytes: 8,
         struct_data_words: 0,
         struct_ptr_words: 0,
       }
@@ -775,7 +768,6 @@ fn MessageWriter::init_list_at(
         length,
         data_start_word: start_word,
         data_start_byte: start_word * 8,
-        element_size_bytes: 8,
         struct_data_words: 0,
         struct_ptr_words: 0,
       }
@@ -816,7 +808,6 @@ fn MessageWriter::init_composite_list_at(
     length: element_count,
     data_start_word: start_word + 1,
     data_start_byte: (start_word + 1) * 8,
-    element_size_bytes: element_words * 8,
     struct_data_words: data_words,
     struct_ptr_words: ptr_words,
   }

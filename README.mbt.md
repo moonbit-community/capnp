@@ -14,3 +14,17 @@ test "build and decode" {
   inspect(value, content="42")
 }
 ```
+
+## Status
+
+- Unpacked message framing (segment table) + pointer decoding.
+- Random-access arena: decode reads from `Bytes`/`IOReader` into memory, then traverses pointers.
+- Writer builds a single in-memory segment and serializes via `to_bytes`/`write_to`.
+- No schema codegen yet; current API is low-level struct/list access.
+
+## Roadmap
+
+- Schema-driven codegen that wraps the low-level decoder/writer.
+- Multi-segment arena allocation + optional preallocation helpers.
+- Packed encoding/decoding support.
+- Random-access reader abstractions (mmap/ReaderAt) for large messages.

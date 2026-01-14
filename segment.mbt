@@ -1,12 +1,11 @@
 ///|
-pub(all) struct Segment {
-  id : UInt
+priv struct Segment {
   data : BytesView
 }
 
 ///|
-pub(all) struct Message {
-  segments : Array[Segment]
+pub struct Message {
+  priv segments : Array[Segment]
 }
 
 ///|
@@ -42,16 +41,10 @@ pub fn Message::parse(data : BytesView) -> Message raise CapnpError {
       raise CapnpError::Message("Incomplete segment data")
     }
     let segment_data = data[offset:offset + byte_len]
-    let segment_id = i.to_uint64().to_uint()
-    segments.push(Segment::{ id: segment_id, data: segment_data })
+    segments.push(Segment::{ data: segment_data })
     offset = offset + byte_len
   }
   Message::{ segments, }
-}
-
-///|
-pub fn parse_message(data : BytesView) -> Message raise CapnpError {
-  Message::parse(data)
 }
 
 ///|
@@ -84,8 +77,7 @@ pub fn[T : IOReader] Message::read_from(reader : T) -> Message raise {
     let size = segment_sizes[i]
     let byte_len = size * 8
     let segment_bytes = read_exact_bytes(reader, byte_len)
-    let segment_id = i.to_uint64().to_uint()
-    segments.push(Segment::{ id: segment_id, data: segment_bytes[:] })
+    segments.push(Segment::{ data: segment_bytes[:] })
   }
   Message::{ segments, }
 }
@@ -114,17 +106,27 @@ pub fn Message::encode(self : Message) -> Bytes {
 }
 
 ///|
-pub fn encode_message(message : Message) -> Bytes {
-  Message::encode(message)
-}
-
-///|
 pub fn[T : IOWriter] Message::write_to(
   self : Message,
   writer : T,
 ) -> Unit raise {
   let bytes = Message::encode(self)
   writer.write(bytes[:])
+}
+
+///|
+fn Message::segment_count(self : Message) -> Int {
+  self.segments.length()
+}
+
+///|
+fn Message::segment_at(self : Message, index : Int) -> Segment {
+  self.segments[index]
+}
+
+///|
+fn Message::from_segments(segments : Array[Segment]) -> Message {
+  Message::{ segments, }
 }
 
 ///|
