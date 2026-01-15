@@ -22,6 +22,23 @@ test "build and decode" {
 - Writer builds a single in-memory segment and serializes via `to_bytes`/`write_to`.
 - No schema codegen yet; current API is low-level struct/list access.
 
+## Tests and fixtures
+
+- Test fixtures are generated with `capnp convert` and committed as MoonBit byte literals.
+- Categories:
+  - Simple: single-field primitives (`test/simple_test.mbt`).
+  - Medium: ordered structs + lists (`test/medium_test.mbt`).
+  - Difficult: legal but non-ordered layouts (children before parents) (`test/difficult_test.mbt`).
+- Regenerate fixtures (requires `capnp` in PATH):
+
+```sh
+python3 scripts/gen_convert_fixtures.py
+python3 scripts/gen_category_fixtures.py
+```
+
+- Schemas live in `test/fixtures.capnp` and `test/category_fixtures.capnp`.
+- Run tests with `moon test`.
+
 ## Roadmap
 
 - Schema-driven codegen that wraps the low-level decoder/writer.
