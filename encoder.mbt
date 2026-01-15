@@ -800,13 +800,14 @@ fn MessageWriter::init_composite_list_at(
     raise CapnpError::InvalidList("Negative composite list length")
   }
   let element_words = data_words + ptr_words
-  let total_words = 1 + element_count * element_words
+  let payload_words = element_count * element_words
+  let total_words = 1 + payload_words
   let start_word = MessageWriter::alloc_words(self, total_words)
   let offset = start_word - (pointer_word_index + 1)
   let pointer = encode_list_pointer(
     offset,
     ListElementKind::Composite,
-    total_words.to_uint64().to_uint(),
+    payload_words.to_uint64().to_uint(),
   )
   MessageWriter::write_word(self, pointer_word_index, pointer)
   let tag = encode_struct_pointer(

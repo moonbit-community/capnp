@@ -780,9 +780,14 @@ fn Decoder::decode_list(
     }
     ListElementKind::Composite => {
       let total_words = ptr.size.reinterpret_as_int()
-      if data_start_byte + total_words * 8 > segment.data.length() {
+      let tag_words = match tag_word {
+        Some(_) => 0
+        None => 1
+      }
+      let total_words_with_tag = total_words + tag_words
+      if data_start_byte + total_words_with_tag * 8 > segment.data.length() {
         raise CapnpError::PointerOutOfBounds(
-          data_start_byte + total_words * 8,
+          data_start_byte + total_words_with_tag * 8,
           segment.data.length(),
         )
       }
@@ -804,18 +809,12 @@ fn Decoder::decode_list(
         raise CapnpError::InvalidList("Negative composite list length")
       }
       let element_words = data_words + ptr_words
-      let expected_total = match tag_word {
-        Some(_) => element_count * element_words
-        None => 1 + element_count * element_words
-      }
-      if expected_total != total_words {
+      let expected_words = element_count * element_words
+      if expected_words != total_words {
         raise CapnpError::InvalidList("Composite list size mismatch")
       }
-      let list_start_word = match tag_word {
-        Some(_) => data_start_word
-        None => data_start_word + 1
-      }
-      Decoder::bump_traversal(self, total_words)
+      let list_start_word = data_start_word + tag_words
+      Decoder::bump_traversal(self, total_words_with_tag)
       ListDecoder::{
         decoder: self,
         segment,
