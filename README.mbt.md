@@ -25,10 +25,11 @@ test "build and decode" {
 ## Tests and fixtures
 
 - Test fixtures are generated with `capnp convert` and committed as MoonBit byte literals.
+- Generated fixtures are top-level `let ... : Bytes = ...` bindings (no helper functions).
 - Categories:
   - Simple: single-field primitives (`test/simple_test.mbt`).
   - Medium: ordered structs + lists (`test/medium_test.mbt`).
-  - Difficult: legal but non-ordered layouts (children before parents) (`test/difficult_test.mbt`).
+  - Difficult: nested lists/structs/unions (`test/difficult_test.mbt`).
 - Regenerate fixtures (requires `capnp` in PATH):
 
 ```sh
@@ -37,6 +38,7 @@ python3 scripts/gen_category_fixtures.py
 ```
 
 - Schemas live in `test/fixtures.capnp` and `test/category_fixtures.capnp`.
+- New cases should be added as text-format inputs in `scripts/gen_category_fixtures.py`; no manual byte crafting.
 - Run tests with `moon test`.
 
 ## Roadmap

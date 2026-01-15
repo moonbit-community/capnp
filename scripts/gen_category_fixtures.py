@@ -63,13 +63,26 @@ def main() -> int:
     fixtures = [
         ("simple_bool_fixture", "SimpleBool", "(flag = true)"),
         ("simple_int32_fixture", "SimpleInt32", "(value = -123456)"),
+        ("simple_int8_fixture", "SimpleInt8", "(value = -42)"),
         ("simple_uint64_fixture", "SimpleUInt64", "(value = 9000000000000000000)"),
+        ("simple_uint16_fixture", "SimpleUInt16", "(value = 65535)"),
         ("simple_float64_fixture", "SimpleFloat64", "(value = -2.25)"),
+        ("simple_float32_fixture", "SimpleFloat32", "(value = 3.5)"),
         ("simple_text_fixture", "SimpleText", '(value = "hello")'),
         (
             "simple_bytes_fixture",
             "SimpleBytes",
             "(value = [0, 1, 2, 255])",
+        ),
+        (
+            "simple_bool_list_fixture",
+            "SimpleBoolList",
+            "(values = [true, false, true, true])",
+        ),
+        (
+            "simple_text_list_fixture",
+            "SimpleTextList",
+            '(values = ["a", "bb", ""])',
         ),
         (
             "medium_root_fixture",
@@ -90,6 +103,25 @@ def main() -> int:
             ")",
         ),
         (
+            "medium_numbers_fixture",
+            "MediumNumbers",
+            '(\n'
+            '  title = "nums",\n'
+            "  numbers = [-1, 2, 300],\n"
+            "  flags = [true, false, true]\n"
+            ")",
+        ),
+        (
+            "medium_mixed_fixture",
+            "MediumMixed",
+            '(\n'
+            "  id = 42,\n"
+            '  tags = ["x", "yy"],\n'
+            "  payload = [9, 8],\n"
+            '  child = (value = 3, label = "kid")\n'
+            ")",
+        ),
+        (
             "difficult_nested_fixture",
             "DifficultNested",
             '(\n'
@@ -106,6 +138,29 @@ def main() -> int:
             "  child = (value = -9),\n"
             "  flags = [true, false, true, true],\n"
             "  groups = [[(value = 1), (value = -2)], [(value = 3)]]\n"
+            ")",
+        ),
+        (
+            "difficult_deeplist_fixture",
+            "DifficultDeepList",
+            '(\n'
+            '  title = "deep2",\n'
+            '  rows = [[(value = 1, label = "a"), (value = 2, label = "b")],\n'
+            '          [(value = -3, label = "c")]],\n'
+            "  masks = [[true, false], [false, true, true]]\n"
+            ")",
+        ),
+        (
+            "difficult_mixed_fixture",
+            "DifficultMixed",
+            '(\n'
+            '  header = "mix",\n'
+            "  items = [\n"
+            '    (name = "m1", values = [1], child = (value = 1, label = "x"), children = []),\n'
+            '    (name = "m2", values = [-1, 2], child = (value = 2, label = "y"),\n'
+            '     children = [(value = 3, label = "z")])\n'
+            "  ],\n"
+            "  extras = [[1, 2, 3], [255]]\n"
             ")",
         ),
     ]

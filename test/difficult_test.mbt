@@ -60,3 +60,72 @@ test "difficult_union_and_groups" {
   }
   inspect(group_values, content="[\"[1, -2]\", \"[3]\"]")
 }
+
+///|
+test "difficult_deeplist" {
+  let bytes = difficult_deeplist_fixture
+  let root = decode_difficult_root(bytes)
+  inspect(root.read_text(0), content="deep2")
+  let rows = root.read_list(1)
+  let row_values : Array[String] = []
+  for i = 0; i < rows.length(); i = i + 1 {
+    let row = rows.get_pointer(i).as_list()
+    let items : Array[String] = []
+    for j = 0; j < row.length(); j = j + 1 {
+      let item = row.get_struct(j)
+      items.push("\{item.read_int32(0)}:\{item.read_text(0)}")
+    }
+    row_values.push(items.to_string())
+  }
+  inspect(
+    row_values,
+    content="[\"[\\\"1:a\\\", \\\"2:b\\\"]\", \"[\\\"-3:c\\\"]\"]",
+  )
+  let masks = root.read_list(2)
+  let mask_values : Array[String] = []
+  for i = 0; i < masks.length(); i = i + 1 {
+    let mask = masks.get_pointer(i).as_list()
+    let values : Array[Bool] = []
+    for j = 0; j < mask.length(); j = j + 1 {
+      values.push(mask.get_bool(j))
+    }
+    mask_values.push(values.to_string())
+  }
+  inspect(mask_values, content="[\"[true, false]\", \"[false, true, true]\"]")
+}
+
+///|
+test "difficult_mixed" {
+  let bytes = difficult_mixed_fixture
+  let root = decode_difficult_root(bytes)
+  inspect(root.read_text(0), content="mix")
+  let items = root.read_list(1)
+  let item_values : Array[String] = []
+  for i = 0; i < items.length(); i = i + 1 {
+    let item = items.get_struct(i)
+    let values = item.read_list(1)
+    let value_values : Array[Int] = []
+    for j = 0; j < values.length(); j = j + 1 {
+      value_values.push(values.get_int16(j).to_int())
+    }
+    let child = item.read_pointer(2).as_struct()
+    let children = item.read_list(3)
+    item_values.push(
+      "\{item.read_text(0)}:\{value_values.to_string()}:" +
+      "\{child.read_int32(0)}:\{child.read_text(0)}:" +
+      "\{children.length()}",
+    )
+  }
+  inspect(item_values, content="[\"m1:[1]:1:x:0\", \"m2:[-1, 2]:2:y:1\"]")
+  let extras = root.read_list(2)
+  let extra_values : Array[String] = []
+  for i = 0; i < extras.length(); i = i + 1 {
+    let extra = extras.get_pointer(i).as_list()
+    let bytes : Array[Int] = []
+    for j = 0; j < extra.length(); j = j + 1 {
+      bytes.push(extra.get_uint8(j).to_int())
+    }
+    extra_values.push(bytes.to_string())
+  }
+  inspect(extra_values, content="[\"[1, 2, 3]\", \"[255]\"]")
+}

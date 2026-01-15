@@ -8,12 +8,24 @@ struct SimpleInt32 {
   value @0 :Int32;
 }
 
+struct SimpleInt8 {
+  value @0 :Int8;
+}
+
 struct SimpleUInt64 {
   value @0 :UInt64;
 }
 
+struct SimpleUInt16 {
+  value @0 :UInt16;
+}
+
 struct SimpleFloat64 {
   value @0 :Float64;
+}
+
+struct SimpleFloat32 {
+  value @0 :Float32;
 }
 
 struct SimpleText {
@@ -22,6 +34,14 @@ struct SimpleText {
 
 struct SimpleBytes {
   value @0 :List(UInt8);
+}
+
+struct SimpleBoolList {
+  values @0 :List(Bool);
+}
+
+struct SimpleTextList {
+  values @0 :List(Text);
 }
 
 struct ChildText {
@@ -39,6 +59,19 @@ struct MediumRoot {
 struct MediumListRoot {
   items @0 :List(ChildText);
   flags @1 :List(Bool);
+}
+
+struct MediumNumbers {
+  title @0 :Text;
+  numbers @1 :List(Int32);
+  flags @2 :List(Bool);
+}
+
+struct MediumMixed {
+  id @0 :UInt64;
+  tags @1 :List(Text);
+  payload @2 :List(UInt8);
+  child @3 :ChildText;
 }
 
 struct ChildData {
@@ -65,4 +98,16 @@ struct DifficultUnion {
   }
   flags @3 :List(Bool);
   groups @4 :List(List(ChildData));
+}
+
+struct DifficultDeepList {
+  title @0 :Text;
+  rows @1 :List(List(ChildText));
+  masks @2 :List(List(Bool));
+}
+
+struct DifficultMixed {
+  header @0 :Text;
+  items @1 :List(MediumRoot);
+  extras @2 :List(List(UInt8));
 }

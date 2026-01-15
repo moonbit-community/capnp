@@ -19,10 +19,24 @@ test "simple_int32" {
 }
 
 ///|
+test "simple_int8" {
+  let bytes = simple_int8_fixture
+  let root = decode_simple_root(bytes)
+  inspect(root.read_int8(0), content="-42")
+}
+
+///|
 test "simple_uint64" {
   let bytes = simple_uint64_fixture
   let root = decode_simple_root(bytes)
   inspect(root.read_uint64(0), content="9000000000000000000")
+}
+
+///|
+test "simple_uint16" {
+  let bytes = simple_uint16_fixture
+  let root = decode_simple_root(bytes)
+  inspect(root.read_uint16(0).to_int(), content="65535")
 }
 
 ///|
@@ -35,6 +49,20 @@ test "simple_float64" {
       -2.25,
       relative_tolerance=0.000000000001,
       absolute_tolerance=0.000000000001,
+    ),
+  )
+}
+
+///|
+test "simple_float32" {
+  let bytes = simple_float32_fixture
+  let root = decode_simple_root(bytes)
+  assert_true(
+    Float::is_close(
+      root.read_float32(0),
+      3.5,
+      relative_tolerance=0.0000001,
+      absolute_tolerance=0.0000001,
     ),
   )
 }
@@ -56,4 +84,28 @@ test "simple_bytes" {
     values.push(list.get_uint8(i).to_int())
   }
   inspect(values, content="[0, 1, 2, 255]")
+}
+
+///|
+test "simple_bool_list" {
+  let bytes = simple_bool_list_fixture
+  let root = decode_simple_root(bytes)
+  let list = root.read_list(0)
+  let values : Array[Bool] = []
+  for i = 0; i < list.length(); i = i + 1 {
+    values.push(list.get_bool(i))
+  }
+  inspect(values, content="[true, false, true, true]")
+}
+
+///|
+test "simple_text_list" {
+  let bytes = simple_text_list_fixture
+  let root = decode_simple_root(bytes)
+  let list = root.read_list(0)
+  let values : Array[String] = []
+  for i = 0; i < list.length(); i = i + 1 {
+    values.push(list.get_text(i))
+  }
+  inspect(values, content="[\"a\", \"bb\", \"\"]")
 }

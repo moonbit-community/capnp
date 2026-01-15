@@ -44,3 +44,43 @@ test "medium_list_root" {
   }
   inspect(flag_values, content="[true, false, true, false]")
 }
+
+///|
+test "medium_numbers" {
+  let bytes = medium_numbers_fixture
+  let root = decode_medium_root(bytes)
+  inspect(root.read_text(0), content="nums")
+  let numbers = root.read_list(1)
+  let number_values : Array[Int] = []
+  for i = 0; i < numbers.length(); i = i + 1 {
+    number_values.push(numbers.get_int32(i))
+  }
+  inspect(number_values, content="[-1, 2, 300]")
+  let flags = root.read_list(2)
+  let flag_values : Array[Bool] = []
+  for i = 0; i < flags.length(); i = i + 1 {
+    flag_values.push(flags.get_bool(i))
+  }
+  inspect(flag_values, content="[true, false, true]")
+}
+
+///|
+test "medium_mixed" {
+  let bytes = medium_mixed_fixture
+  let root = decode_medium_root(bytes)
+  inspect(root.read_uint64(0), content="42")
+  let tags = root.read_list(0)
+  let tag_values : Array[String] = []
+  for i = 0; i < tags.length(); i = i + 1 {
+    tag_values.push(tags.get_text(i))
+  }
+  inspect(tag_values, content="[\"x\", \"yy\"]")
+  let payload = root.read_list(1)
+  let payload_values : Array[Int] = []
+  for i = 0; i < payload.length(); i = i + 1 {
+    payload_values.push(payload.get_uint8(i).to_int())
+  }
+  inspect(payload_values, content="[9, 8]")
+  let child = root.read_pointer(2).as_struct()
+  inspect((child.read_int32(0), child.read_text(0)), content="(3, \"kid\")")
+}
