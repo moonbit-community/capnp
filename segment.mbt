@@ -9,12 +9,15 @@ struct Message {
 }
 
 ///|
+const MAX_STREAM_SEGMENTS : Int = 512
+
+///|
 pub fn Message::parse(data : BytesView) -> Message raise CapnpError {
   if data.length() < 4 {
     raise CapnpError::Message("Message too short")
   }
   let segment_count = read_uint32(data, 0).reinterpret_as_int() + 1
-  if segment_count <= 0 {
+  if segment_count <= 0 || segment_count > MAX_STREAM_SEGMENTS {
     raise CapnpError::Message("Invalid segment count")
   }
   let mut offset = 4
@@ -51,7 +54,7 @@ pub fn Message::parse(data : BytesView) -> Message raise CapnpError {
 pub fn[T : IOReader] Message::read_from(reader : T) -> Message raise {
   let header = read_exact_bytes(reader, 4)
   let segment_count = read_uint32(header[:], 0).reinterpret_as_int() + 1
-  if segment_count <= 0 {
+  if segment_count <= 0 || segment_count > MAX_STREAM_SEGMENTS {
     raise CapnpError::Message("Invalid segment count")
   }
   let table = read_exact_bytes(reader, segment_count * 4)

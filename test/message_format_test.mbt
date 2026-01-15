@@ -25,11 +25,15 @@ test "roundtrip_two_segments" {
 ///|
 test "parse_invalid_streams" {
   let cases = [
+    empty_stream_message(),
     incomplete_segment_count_message(),
     incomplete_segment_size_message(),
     missing_segment_data_message(),
     missing_segment_size_message(),
     missing_segment_size_padding_message(),
+    two_segment_missing_padding_message(),
+    http_request_message(),
+    max_segment_message(),
   ]
   for data in cases {
     let result : Result[@capnp.Message, Error] = try? @capnp.Message::parse(
