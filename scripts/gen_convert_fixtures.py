@@ -48,14 +48,34 @@ def format_bytes(data: bytes, indent: str = "    ", line_width: int = 12) -> str
     return "\n".join(lines)
 
 
+def escape_bytes(data: bytes) -> str:
+    out = []
+    for value in data:
+        if value == 0x22:
+            out.append("\\\"")
+        elif value == 0x5C:
+            out.append("\\\\")
+        elif 0x20 <= value <= 0x7E:
+            out.append(chr(value))
+        else:
+            out.append(f"\\x{value:02x}")
+    return "".join(out)
+
+
+def format_bytes_literal(data: bytes, indent: str = "  ") -> str:
+    if len(data) <= 32:
+        return f'{indent}let bytes : Bytes = b"{escape_bytes(data)}"\n'
+    formatted = format_bytes(data, indent=f"{indent}  ")
+    return f"{indent}let bytes : Bytes = [\n{formatted}\n{indent}]\n"
+
+
 def render_fixture(name: str, data: bytes) -> str:
-    formatted = format_bytes(data)
+    literal = format_bytes_literal(data)
     return (
         "///|\n"
         f"fn {name}() -> Bytes {{\n"
-        "  Bytes::from_array([\n"
-        f"{formatted}\n"
-        "  ])\n"
+        f"{literal}"
+        "  bytes\n"
         "}\n"
     )
 
