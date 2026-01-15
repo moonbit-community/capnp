@@ -37,17 +37,6 @@ def run_convert(segment_size: int | None) -> bytes:
     return completed.stdout
 
 
-def format_bytes(data: bytes, indent: str = "    ", line_width: int = 12) -> str:
-    hex_values = [f"0x{value:02x}" for value in data]
-    lines = []
-    for i in range(0, len(hex_values), line_width):
-        chunk = ", ".join(hex_values[i : i + line_width])
-        if i + line_width < len(hex_values):
-            chunk = f"{chunk},"
-        lines.append(f"{indent}{chunk}")
-    return "\n".join(lines)
-
-
 def escape_bytes(data: bytes) -> str:
     out = []
     for value in data:
@@ -62,21 +51,24 @@ def escape_bytes(data: bytes) -> str:
     return "".join(out)
 
 
-def format_bytes_literal(data: bytes, indent: str = "  ") -> str:
+def format_bytes_literal(data: bytes) -> str:
     if len(data) <= 32:
-        return f'{indent}let bytes : Bytes = b"{escape_bytes(data)}"\n'
-    formatted = format_bytes(data, indent=f"{indent}  ")
-    return f"{indent}let bytes : Bytes = [\n{formatted}\n{indent}]\n"
+        return f'b"{escape_bytes(data)}"'
+    hex_values = [f"0x{value:02x}" for value in data]
+    lines = []
+    for i in range(0, len(hex_values), 12):
+        chunk = ", ".join(hex_values[i : i + 12])
+        if i + 12 < len(hex_values):
+            chunk = f"{chunk},"
+        lines.append(f"  {chunk}")
+    return "[\n" + "\n".join(lines) + "\n]"
 
 
 def render_fixture(name: str, data: bytes) -> str:
     literal = format_bytes_literal(data)
     return (
         "///|\n"
-        f"fn {name}() -> Bytes {{\n"
-        f"{literal}"
-        "  bytes\n"
-        "}\n"
+        f"let {name} : Bytes = {literal}\n"
     )
 
 

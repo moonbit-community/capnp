@@ -3,7 +3,7 @@ test "roundtrip_text_and_data" {
   let writer = @capnp.MessageWriter::new()
   let root = @capnp.MessageWriter::init_root_struct(writer, 0, 2)
   root.set_text(0, "hello")
-  let data = Bytes::from_array([0x01, 0x02, 0xff])
+  let data : Bytes = b"\x01\x02\xff"
   root.set_data(1, data[:])
   let bytes = writer.to_bytes()
   let decoder = @capnp.Decoder::from_bytes(bytes[:])

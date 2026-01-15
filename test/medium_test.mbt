@@ -6,7 +6,7 @@ fn decode_medium_root(bytes : Bytes) -> @capnp.StructDecoder raise {
 
 ///|
 test "medium_structs_and_lists" {
-  let bytes = medium_root_fixture()
+  let bytes = medium_root_fixture
   let root = decode_medium_root(bytes)
   inspect(root.read_text(0), content="medium")
   let values = root.read_list(1)
@@ -28,7 +28,7 @@ test "medium_structs_and_lists" {
 
 ///|
 test "medium_list_root" {
-  let bytes = medium_list_fixture()
+  let bytes = medium_list_fixture
   let root = decode_medium_root(bytes)
   let items = root.read_list(0)
   let item_values : Array[String] = []

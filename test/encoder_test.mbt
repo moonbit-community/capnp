@@ -14,7 +14,7 @@ test "encode_primitives_fixture" {
   root.set_float32(32, 3.14159)
   root.set_float64(40, 3.141592653589793)
   let bytes = writer.to_bytes()
-  let fixture = primitives_fixture()
+  let fixture = primitives_fixture
   assert_bytes_eq(bytes, fixture)
 }
 
@@ -27,6 +27,6 @@ test "encode_complex_fixture" {
   root.set_text(0, "test string")
   root.set_null(1)
   let bytes = writer.to_bytes()
-  let fixture = complex_fixture()
+  let fixture = complex_fixture
   assert_bytes_eq(bytes, fixture)
 }

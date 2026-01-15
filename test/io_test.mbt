@@ -27,7 +27,7 @@ impl @capnp.IOReader for ChunkedReader with read(
 
 ///|
 test "io_read_single_segment" {
-  let bytes = single_segment_message()
+  let bytes = single_segment_message
   let reader = ChunkedReader::{ data: bytes, offset: 0, chunk: 2 }
   let msg = @capnp.Message::read_from(reader)
   assert_bytes_eq(msg.encode(), bytes)
@@ -35,7 +35,7 @@ test "io_read_single_segment" {
 
 ///|
 test "io_read_two_segments" {
-  let bytes = two_segment_message()
+  let bytes = two_segment_message
   let reader = ChunkedReader::{ data: bytes, offset: 0, chunk: 3 }
   let msg = @capnp.Message::read_from(reader)
   assert_bytes_eq(msg.encode(), bytes)
@@ -43,10 +43,10 @@ test "io_read_two_segments" {
 
 ///|
 test "io_write_message" {
-  let msg = @capnp.Message::parse(two_segment_message()[:])
+  let msg = @capnp.Message::parse(two_segment_message[:])
   let buffer = @buffer.new()
   msg.write_to(buffer)
-  assert_bytes_eq(buffer.to_bytes(), two_segment_message())
+  assert_bytes_eq(buffer.to_bytes(), two_segment_message)
 }
 
 ///|

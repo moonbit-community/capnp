@@ -37,7 +37,7 @@ fn assert_convert_root(root : @capnp.StructDecoder) -> Unit raise {
 
 ///|
 test "capnp_convert_single_segment" {
-  let bytes = convert_root_single_segment()
+  let bytes = convert_root_single_segment
   let decoder = @capnp.Decoder::from_bytes(bytes[:])
   let root = decoder.root().as_struct()
   assert_convert_root(root)
@@ -45,7 +45,7 @@ test "capnp_convert_single_segment" {
 
 ///|
 test "capnp_convert_multi_segment" {
-  let bytes = convert_root_multi_segment()
+  let bytes = convert_root_multi_segment
   let decoder = @capnp.Decoder::from_bytes(bytes[:])
   let root = decoder.root().as_struct()
   assert_convert_root(root)
