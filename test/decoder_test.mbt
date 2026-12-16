@@ -14,9 +14,21 @@ test "decode_primitives_fixture" {
     root.read_uint32(20),
     root.read_uint64(24),
   )
-  inspect(
+  debug_inspect(
     snapshot,
-    content="(true, -42, -1000, -100000, -10000000000, 255, 65535, 4294967295, 18446744073709551615)",
+    content=(
+      #|(
+      #|  true,
+      #|  -42,
+      #|  -1000,
+      #|  -100000,
+      #|  -10000000000,
+      #|  255,
+      #|  65535,
+      #|  4294967295,
+      #|  18446744073709551615,
+      #|)
+    ),
   )
   let f32 = root.read_float32(32)
   let f64 = root.read_float64(40)
@@ -44,23 +56,23 @@ test "decode_list_fixture" {
   let decoder = @capnp.Decoder::from_bytes(bytes[:])
   let root = decoder.root().as_struct()
   let bytes_list = root.read_list(0)
-  let byte_values : Array[Int] = []
+  let byte_values : Array[Int32] = []
   for i = 0; i < bytes_list.length(); i = i + 1 {
     byte_values.push(bytes_list.get_uint8(i).to_int())
   }
-  inspect(byte_values, content="[1, 2, 3, 4, 5]")
+  debug_inspect(byte_values, content="[1, 2, 3, 4, 5]")
   let numbers_list = root.read_list(1)
-  let numbers : Array[Int] = []
+  let numbers : Array[Int32] = []
   for i = 0; i < numbers_list.length(); i = i + 1 {
     numbers.push(numbers_list.get_int32(i))
   }
-  inspect(numbers, content="[10, 20, 30]")
+  debug_inspect(numbers, content="[10, 20, 30]")
   let strings_list = root.read_list(2)
   let strings : Array[String] = []
   for i = 0; i < strings_list.length(); i = i + 1 {
     strings.push(strings_list.get_text(i))
   }
-  inspect(strings, content="[\"hello\", \"world\"]")
+  debug_inspect(strings, content="[\"hello\", \"world\"]")
   let floats_list = root.read_list(3)
   assert_true(
     Double::is_close(
@@ -97,7 +109,10 @@ test "decode_complex_fixture" {
   let value = root.read_float64(8)
   let name = root.read_text(0)
   let data = root.read_data(1)
-  inspect((id, name, data.length()), content="(123456789, \"test string\", 0)")
+  debug_inspect(
+    (id, name, data.length()),
+    content="(123456789, \"test string\", 0)",
+  )
   assert_true(
     Double::is_close(
       value,

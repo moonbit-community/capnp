@@ -1,57 +1,60 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "peter-jerry-ye/capnp"
 
-import(
-  "moonbitlang/core/buffer"
-)
+import {
+  "moonbitlang/core/buffer",
+  "moonbitlang/core/debug",
+  "moonbitlang/core/json",
+}
 
 // Values
 
 // Errors
 pub suberror CapnpError {
   Message(String)
-  PointerOutOfBounds(Int, Int)
-  InvalidPointerKind(UInt)
+  PointerOutOfBounds(Int32, Int32)
+  InvalidPointerKind(UInt32)
   InvalidData(String)
   InvalidPointer(String)
   InvalidList(String)
   InvalidText(String)
-  TraversalLimitExceeded(Int)
+  TraversalLimitExceeded(Int32)
 }
 pub fn CapnpError::to_string(Self) -> String
 
 // Types and methods
+#derive(@debug.Debug)
 type BytesReader
 pub fn BytesReader::from_bytes(Bytes) -> Self
-pub impl Show for BytesReader
 pub impl IOReader for BytesReader
 
 type Decoder
-pub fn Decoder::from_bytes(BytesView, traversal_limit? : Int) -> Self raise CapnpError
-pub fn[T : IOReader] Decoder::from_reader(T, traversal_limit? : Int) -> Self raise
+pub fn Decoder::from_bytes(BytesView, traversal_limit? : Int32) -> Self raise CapnpError
+pub fn[T : IOReader] Decoder::from_reader(T, traversal_limit? : Int32) -> Self raise
 pub fn Decoder::root(Self) -> Pointer raise CapnpError
 
 type ListDecoder
 pub fn ListDecoder::element_kind(Self) -> ListElementKind
-pub fn ListDecoder::get_bool(Self, Int) -> Bool raise CapnpError
-pub fn ListDecoder::get_data(Self, Int) -> Bytes raise CapnpError
-pub fn ListDecoder::get_float32(Self, Int) -> Float raise CapnpError
-pub fn ListDecoder::get_float64(Self, Int) -> Double raise CapnpError
-pub fn ListDecoder::get_int16(Self, Int) -> Int16 raise CapnpError
-pub fn ListDecoder::get_int32(Self, Int) -> Int raise CapnpError
-pub fn ListDecoder::get_int64(Self, Int) -> Int64 raise CapnpError
-pub fn ListDecoder::get_int8(Self, Int) -> Int raise CapnpError
-pub fn ListDecoder::get_pointer(Self, Int) -> Pointer raise CapnpError
-pub fn ListDecoder::get_struct(Self, Int) -> StructDecoder raise CapnpError
-pub fn ListDecoder::get_text(Self, Int) -> String raise CapnpError
-pub fn ListDecoder::get_uint16(Self, Int) -> UInt16 raise CapnpError
-pub fn ListDecoder::get_uint32(Self, Int) -> UInt raise CapnpError
-pub fn ListDecoder::get_uint64(Self, Int) -> UInt64 raise CapnpError
-pub fn ListDecoder::get_uint8(Self, Int) -> Byte raise CapnpError
-pub fn ListDecoder::length(Self) -> Int
+pub fn ListDecoder::get_bool(Self, Int32) -> Bool raise CapnpError
+pub fn ListDecoder::get_data(Self, Int32) -> Bytes raise CapnpError
+pub fn ListDecoder::get_float32(Self, Int32) -> Float raise CapnpError
+pub fn ListDecoder::get_float64(Self, Int32) -> Double raise CapnpError
+pub fn ListDecoder::get_int16(Self, Int32) -> Int16 raise CapnpError
+pub fn ListDecoder::get_int32(Self, Int32) -> Int32 raise CapnpError
+pub fn ListDecoder::get_int64(Self, Int32) -> Int64 raise CapnpError
+pub fn ListDecoder::get_int8(Self, Int32) -> Int32 raise CapnpError
+pub fn ListDecoder::get_pointer(Self, Int32) -> Pointer raise CapnpError
+pub fn ListDecoder::get_struct(Self, Int32) -> StructDecoder raise CapnpError
+pub fn ListDecoder::get_text(Self, Int32) -> String raise CapnpError
+pub fn ListDecoder::get_uint16(Self, Int32) -> UInt16 raise CapnpError
+pub fn ListDecoder::get_uint32(Self, Int32) -> UInt32 raise CapnpError
+pub fn ListDecoder::get_uint64(Self, Int32) -> UInt64 raise CapnpError
+pub fn ListDecoder::get_uint8(Self, Int32) -> Byte raise CapnpError
+pub fn ListDecoder::length(Self) -> Int32
 pub fn ListDecoder::to_bytes(Self) -> Bytes raise CapnpError
 pub fn ListDecoder::to_text(Self) -> String raise CapnpError
 
+#derive(Eq, @debug.Debug, @json.ToJson)
 pub(all) enum ListElementKind {
   Void
   Bit1
@@ -62,31 +65,28 @@ pub(all) enum ListElementKind {
   Pointer
   Composite
 }
-pub impl Eq for ListElementKind
-pub impl Show for ListElementKind
-pub impl ToJson for ListElementKind
 
 type ListWriter
 pub fn ListWriter::element_kind(Self) -> ListElementKind
-pub fn ListWriter::init_composite_list(Self, Int, Int, Int, Int) -> Self raise CapnpError
-pub fn ListWriter::init_list(Self, Int, ListElementKind, Int) -> Self raise CapnpError
-pub fn ListWriter::init_struct(Self, Int, Int, Int) -> StructWriter raise CapnpError
-pub fn ListWriter::length(Self) -> Int
-pub fn ListWriter::set_bool(Self, Int, Bool) -> Unit raise CapnpError
-pub fn ListWriter::set_data(Self, Int, BytesView) -> Unit raise CapnpError
-pub fn ListWriter::set_float32(Self, Int, Float) -> Unit raise CapnpError
-pub fn ListWriter::set_float64(Self, Int, Double) -> Unit raise CapnpError
-pub fn ListWriter::set_int16(Self, Int, Int16) -> Unit raise CapnpError
-pub fn ListWriter::set_int32(Self, Int, Int) -> Unit raise CapnpError
-pub fn ListWriter::set_int64(Self, Int, Int64) -> Unit raise CapnpError
-pub fn ListWriter::set_int8(Self, Int, Int) -> Unit raise CapnpError
-pub fn ListWriter::set_null(Self, Int) -> Unit raise CapnpError
-pub fn ListWriter::set_text(Self, Int, String) -> Unit raise CapnpError
-pub fn ListWriter::set_uint16(Self, Int, UInt16) -> Unit raise CapnpError
-pub fn ListWriter::set_uint32(Self, Int, UInt) -> Unit raise CapnpError
-pub fn ListWriter::set_uint64(Self, Int, UInt64) -> Unit raise CapnpError
-pub fn ListWriter::set_uint8(Self, Int, Byte) -> Unit raise CapnpError
-pub fn ListWriter::struct_at(Self, Int) -> StructWriter raise CapnpError
+pub fn ListWriter::init_composite_list(Self, Int32, Int32, Int32, Int32) -> Self raise CapnpError
+pub fn ListWriter::init_list(Self, Int32, ListElementKind, Int32) -> Self raise CapnpError
+pub fn ListWriter::init_struct(Self, Int32, Int32, Int32) -> StructWriter raise CapnpError
+pub fn ListWriter::length(Self) -> Int32
+pub fn ListWriter::set_bool(Self, Int32, Bool) -> Unit raise CapnpError
+pub fn ListWriter::set_data(Self, Int32, BytesView) -> Unit raise CapnpError
+pub fn ListWriter::set_float32(Self, Int32, Float) -> Unit raise CapnpError
+pub fn ListWriter::set_float64(Self, Int32, Double) -> Unit raise CapnpError
+pub fn ListWriter::set_int16(Self, Int32, Int16) -> Unit raise CapnpError
+pub fn ListWriter::set_int32(Self, Int32, Int32) -> Unit raise CapnpError
+pub fn ListWriter::set_int64(Self, Int32, Int64) -> Unit raise CapnpError
+pub fn ListWriter::set_int8(Self, Int32, Int32) -> Unit raise CapnpError
+pub fn ListWriter::set_null(Self, Int32) -> Unit raise CapnpError
+pub fn ListWriter::set_text(Self, Int32, String) -> Unit raise CapnpError
+pub fn ListWriter::set_uint16(Self, Int32, UInt16) -> Unit raise CapnpError
+pub fn ListWriter::set_uint32(Self, Int32, UInt32) -> Unit raise CapnpError
+pub fn ListWriter::set_uint64(Self, Int32, UInt64) -> Unit raise CapnpError
+pub fn ListWriter::set_uint8(Self, Int32, Byte) -> Unit raise CapnpError
+pub fn ListWriter::struct_at(Self, Int32) -> StructWriter raise CapnpError
 
 type Message
 pub fn Message::encode(Self) -> Bytes
@@ -95,8 +95,8 @@ pub fn[T : IOReader] Message::read_from(T) -> Self raise
 pub fn[T : IOWriter] Message::write_to(Self, T) -> Unit raise
 
 type MessageWriter
-pub fn MessageWriter::init_root_list(Self, ListElementKind, Int) -> ListWriter raise CapnpError
-pub fn MessageWriter::init_root_struct(Self, Int, Int) -> StructWriter
+pub fn MessageWriter::init_root_list(Self, ListElementKind, Int32) -> ListWriter raise CapnpError
+pub fn MessageWriter::init_root_struct(Self, Int32, Int32) -> StructWriter
 pub fn MessageWriter::new() -> Self
 pub fn MessageWriter::to_bytes(Self) -> Bytes
 pub fn[T : IOWriter] MessageWriter::write_to(Self, T) -> Unit raise
@@ -105,58 +105,57 @@ pub enum Pointer {
   Null
   Struct(StructDecoder)
   List(ListDecoder)
-  Capability(UInt)
+  Capability(UInt32)
 }
 pub fn Pointer::as_list(Self) -> ListDecoder raise CapnpError
 pub fn Pointer::as_struct(Self) -> StructDecoder raise CapnpError
 
 type StructDecoder
-pub fn StructDecoder::data_size_bytes(Self) -> Int
-pub fn StructDecoder::ptr_count(Self) -> Int
-pub fn StructDecoder::read_bool(Self, Int) -> Bool raise CapnpError
-pub fn StructDecoder::read_data(Self, Int) -> Bytes raise CapnpError
-pub fn StructDecoder::read_float32(Self, Int) -> Float raise CapnpError
-pub fn StructDecoder::read_float64(Self, Int) -> Double raise CapnpError
-pub fn StructDecoder::read_int16(Self, Int) -> Int16 raise CapnpError
-pub fn StructDecoder::read_int32(Self, Int) -> Int raise CapnpError
-pub fn StructDecoder::read_int64(Self, Int) -> Int64 raise CapnpError
-pub fn StructDecoder::read_int8(Self, Int) -> Int raise CapnpError
-pub fn StructDecoder::read_list(Self, Int) -> ListDecoder raise CapnpError
-pub fn StructDecoder::read_pointer(Self, Int) -> Pointer raise CapnpError
-pub fn StructDecoder::read_text(Self, Int) -> String raise CapnpError
-pub fn StructDecoder::read_uint16(Self, Int) -> UInt16 raise CapnpError
-pub fn StructDecoder::read_uint32(Self, Int) -> UInt raise CapnpError
-pub fn StructDecoder::read_uint64(Self, Int) -> UInt64 raise CapnpError
-pub fn StructDecoder::read_uint8(Self, Int) -> Byte raise CapnpError
+pub fn StructDecoder::data_size_bytes(Self) -> Int32
+pub fn StructDecoder::ptr_count(Self) -> Int32
+pub fn StructDecoder::read_bool(Self, Int32) -> Bool raise CapnpError
+pub fn StructDecoder::read_data(Self, Int32) -> Bytes raise CapnpError
+pub fn StructDecoder::read_float32(Self, Int32) -> Float raise CapnpError
+pub fn StructDecoder::read_float64(Self, Int32) -> Double raise CapnpError
+pub fn StructDecoder::read_int16(Self, Int32) -> Int16 raise CapnpError
+pub fn StructDecoder::read_int32(Self, Int32) -> Int32 raise CapnpError
+pub fn StructDecoder::read_int64(Self, Int32) -> Int64 raise CapnpError
+pub fn StructDecoder::read_int8(Self, Int32) -> Int32 raise CapnpError
+pub fn StructDecoder::read_list(Self, Int32) -> ListDecoder raise CapnpError
+pub fn StructDecoder::read_pointer(Self, Int32) -> Pointer raise CapnpError
+pub fn StructDecoder::read_text(Self, Int32) -> String raise CapnpError
+pub fn StructDecoder::read_uint16(Self, Int32) -> UInt16 raise CapnpError
+pub fn StructDecoder::read_uint32(Self, Int32) -> UInt32 raise CapnpError
+pub fn StructDecoder::read_uint64(Self, Int32) -> UInt64 raise CapnpError
+pub fn StructDecoder::read_uint8(Self, Int32) -> Byte raise CapnpError
 
 type StructWriter
-pub fn StructWriter::init_composite_list(Self, Int, Int, Int, Int) -> ListWriter raise CapnpError
-pub fn StructWriter::init_list(Self, Int, ListElementKind, Int) -> ListWriter raise CapnpError
-pub fn StructWriter::init_struct(Self, Int, Int, Int) -> Self raise CapnpError
-pub fn StructWriter::set_bool(Self, Int, Bool) -> Unit raise CapnpError
-pub fn StructWriter::set_data(Self, Int, BytesView) -> Unit raise CapnpError
-pub fn StructWriter::set_float32(Self, Int, Float) -> Unit raise CapnpError
-pub fn StructWriter::set_float64(Self, Int, Double) -> Unit raise CapnpError
-pub fn StructWriter::set_int16(Self, Int, Int16) -> Unit raise CapnpError
-pub fn StructWriter::set_int32(Self, Int, Int) -> Unit raise CapnpError
-pub fn StructWriter::set_int64(Self, Int, Int64) -> Unit raise CapnpError
-pub fn StructWriter::set_int8(Self, Int, Int) -> Unit raise CapnpError
-pub fn StructWriter::set_null(Self, Int) -> Unit raise CapnpError
-pub fn StructWriter::set_text(Self, Int, String) -> Unit raise CapnpError
-pub fn StructWriter::set_uint16(Self, Int, UInt16) -> Unit raise CapnpError
-pub fn StructWriter::set_uint32(Self, Int, UInt) -> Unit raise CapnpError
-pub fn StructWriter::set_uint64(Self, Int, UInt64) -> Unit raise CapnpError
-pub fn StructWriter::set_uint8(Self, Int, Byte) -> Unit raise CapnpError
+pub fn StructWriter::init_composite_list(Self, Int32, Int32, Int32, Int32) -> ListWriter raise CapnpError
+pub fn StructWriter::init_list(Self, Int32, ListElementKind, Int32) -> ListWriter raise CapnpError
+pub fn StructWriter::init_struct(Self, Int32, Int32, Int32) -> Self raise CapnpError
+pub fn StructWriter::set_bool(Self, Int32, Bool) -> Unit raise CapnpError
+pub fn StructWriter::set_data(Self, Int32, BytesView) -> Unit raise CapnpError
+pub fn StructWriter::set_float32(Self, Int32, Float) -> Unit raise CapnpError
+pub fn StructWriter::set_float64(Self, Int32, Double) -> Unit raise CapnpError
+pub fn StructWriter::set_int16(Self, Int32, Int16) -> Unit raise CapnpError
+pub fn StructWriter::set_int32(Self, Int32, Int32) -> Unit raise CapnpError
+pub fn StructWriter::set_int64(Self, Int32, Int64) -> Unit raise CapnpError
+pub fn StructWriter::set_int8(Self, Int32, Int32) -> Unit raise CapnpError
+pub fn StructWriter::set_null(Self, Int32) -> Unit raise CapnpError
+pub fn StructWriter::set_text(Self, Int32, String) -> Unit raise CapnpError
+pub fn StructWriter::set_uint16(Self, Int32, UInt16) -> Unit raise CapnpError
+pub fn StructWriter::set_uint32(Self, Int32, UInt32) -> Unit raise CapnpError
+pub fn StructWriter::set_uint64(Self, Int32, UInt64) -> Unit raise CapnpError
+pub fn StructWriter::set_uint8(Self, Int32, Byte) -> Unit raise CapnpError
 
 // Type aliases
 
 // Traits
 pub(open) trait IOReader {
-  read(Self, FixedArray[Byte], offset? : Int, max_length? : Int) -> Int? raise
+  fn read(Self, FixedArray[Byte], offset? : Int32, max_length? : Int32) -> Int32? raise
 }
 
 pub(open) trait IOWriter {
-  write(Self, BytesView) -> Unit raise
+  fn write(Self, BytesView) -> Unit raise
 }
 pub impl IOWriter for @buffer.Buffer
-

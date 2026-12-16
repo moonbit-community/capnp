@@ -2,14 +2,17 @@
 
 Low-level Cap'n Proto decoder/writer for MoonBit.
 
+Import `"peter-jerry-ye/capnp"` in your `moon.pkg`. This example allocates
+one 64-bit data word and no pointers, then reads back the first byte.
+
 ```mbt check
 ///|
 test "build and decode" {
-  let writer = MessageWriter::new()
-  let root = MessageWriter::init_root_struct(writer, 1, 0)
+  let writer = @capnp.MessageWriter::new()
+  let root = writer.init_root_struct(1, 0)
   root.set_uint8(0, 42)
   let bytes = writer.to_bytes()
-  let decoder = Decoder::from_bytes(bytes[:])
+  let decoder = @capnp.Decoder::from_bytes(bytes)
   let value = decoder.root().as_struct().read_uint8(0).to_int()
   inspect(value, content="42")
 }
@@ -23,6 +26,12 @@ test "build and decode" {
 - No schema codegen yet; current API is low-level struct/list access.
 
 ## Tests and fixtures
+
+The library uses only MoonBit core. With the December 2026 MoonBit
+toolchain, run `moon check --deny-warn` and `moon test --deny-warn` from the
+module root. Native is the default target. Tests include the example above
+and use committed fixtures; Python and the Cap'n Proto CLI are needed only
+to regenerate fixtures.
 
 - Test fixtures are generated with `capnp convert` and committed as MoonBit byte literals.
 - Generated fixtures are top-level `let ... : Bytes = ...` bindings (no helper functions).

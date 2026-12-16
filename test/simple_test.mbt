@@ -79,11 +79,11 @@ test "simple_bytes" {
   let bytes = simple_bytes_fixture
   let root = decode_simple_root(bytes)
   let list = root.read_list(0)
-  let values : Array[Int] = []
+  let values : Array[Int32] = []
   for i = 0; i < list.length(); i = i + 1 {
     values.push(list.get_uint8(i).to_int())
   }
-  inspect(values, content="[0, 1, 2, 255]")
+  debug_inspect(values, content="[0, 1, 2, 255]")
 }
 
 ///|
@@ -95,7 +95,7 @@ test "simple_bool_list" {
   for i = 0; i < list.length(); i = i + 1 {
     values.push(list.get_bool(i))
   }
-  inspect(values, content="[true, false, true, true]")
+  debug_inspect(values, content="[true, false, true, true]")
 }
 
 ///|
@@ -107,5 +107,5 @@ test "simple_text_list" {
   for i = 0; i < list.length(); i = i + 1 {
     values.push(list.get_text(i))
   }
-  inspect(values, content="[\"a\", \"bb\", \"\"]")
+  debug_inspect(values, content="[\"a\", \"bb\", \"\"]")
 }

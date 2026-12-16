@@ -9,7 +9,7 @@ test "encode_primitives_fixture" {
   root.set_int64(8, (-10000000000 : Int64))
   root.set_uint8(16, (255 : Byte))
   root.set_uint16(18, (65535 : UInt16))
-  root.set_uint32(20, (0xffffffff : UInt))
+  root.set_uint32(20, (0xffffffff : UInt32))
   root.set_uint64(24, (0xffffffffffffffff : UInt64))
   root.set_float32(32, 3.14159)
   root.set_float64(40, 3.141592653589793)
