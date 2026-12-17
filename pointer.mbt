@@ -1,4 +1,5 @@
 ///|
+#derive(ToJson, Eq, Debug)
 pub(all) enum ListElementKind {
   Void
   Bit1
@@ -8,32 +9,32 @@ pub(all) enum ListElementKind {
   Byte8
   Pointer
   Composite
-} derive(ToJson, Show, Eq)
+}
 
 ///|
 priv struct StructPointer {
-  offset_words : Int
+  offset_words : Int32
   data_words : UInt16
   ptr_words : UInt16
 }
 
 ///|
 priv struct ListPointer {
-  offset_words : Int
+  offset_words : Int32
   element_kind : ListElementKind
-  size : UInt
+  size : UInt32
 }
 
 ///|
 priv struct FarPointer {
-  offset_words : UInt
-  segment_id : UInt
+  offset_words : UInt32
+  segment_id : UInt32
   two_word : Bool
 }
 
 ///|
 priv struct CapabilityPointer {
-  index : UInt
+  index : UInt32
 }
 
 ///|
@@ -107,7 +108,7 @@ fn parse_pointer(word : UInt64) -> PointerWord {
 }
 
 ///|
-fn element_size_to_kind(size : UInt) -> ListElementKind {
+fn element_size_to_kind(size : UInt32) -> ListElementKind {
   if size == 0 {
     ListElementKind::Void
   } else if size == 1 {
@@ -128,7 +129,7 @@ fn element_size_to_kind(size : UInt) -> ListElementKind {
 }
 
 ///|
-fn kind_to_element_size(kind : ListElementKind) -> UInt {
+fn kind_to_element_size(kind : ListElementKind) -> UInt32 {
   match kind {
     ListElementKind::Void => 0
     ListElementKind::Bit1 => 1
@@ -143,7 +144,7 @@ fn kind_to_element_size(kind : ListElementKind) -> UInt {
 
 ///|
 fn encode_struct_pointer(
-  offset_words : Int,
+  offset_words : Int32,
   data_words : UInt16,
   ptr_words : UInt16,
 ) -> UInt64 {
@@ -158,9 +159,9 @@ fn encode_struct_pointer(
 
 ///|
 fn encode_list_pointer(
-  offset_words : Int,
+  offset_words : Int32,
   kind : ListElementKind,
-  size : UInt,
+  size : UInt32,
 ) -> UInt64 {
   let offset_uint = offset_words.to_uint64() & 0x3fffffff
   let offset_part = offset_uint << 2

@@ -3,34 +3,35 @@
 pub(open) trait IOReader {
   /// Reads bytes into a fixed-size array from the given offset up to max_length.
   /// If EOF is reached, return None.
-  read(Self, FixedArray[Byte], offset? : Int, max_length? : Int) -> Int? raise
+  fn read(Self, FixedArray[Byte], offset? : Int32, max_length? : Int32) -> Int32? raise
 }
 
 ///|
 /// Trait representing the Writer
 pub(open) trait IOWriter {
-  write(Self, BytesView) -> Unit raise
+  fn write(Self, BytesView) -> Unit raise
 }
 
 ///|
+#derive(Debug)
 struct BytesReader {
   data : Bytes
-  len : Int
-  mut start : Int
-} derive(Show)
+  len : Int32
+  mut start : Int32
+}
 
 ///|
 pub fn BytesReader::from_bytes(data : Bytes) -> BytesReader {
-  { data, len: data.length(), start: 0 }
+  { data, len: data.length(), start: 0, }
 }
 
 ///|
-pub impl IOReader for BytesReader with read(
+pub impl IOReader for BytesReader with fn read(
   self,
   bytes : FixedArray[Byte],
-  offset? : Int = 0,
-  max_length? : Int = bytes.length() - offset,
-) -> Int? {
+  offset~ : Int32 = 0,
+  max_length~ : Int32 = bytes.length() - offset,
+) -> Int32? {
   if offset >= self.len || max_length <= 0 || self.start >= self.len {
     return None
   }
@@ -45,6 +46,6 @@ pub impl IOReader for BytesReader with read(
 }
 
 ///|
-pub impl IOWriter for @buffer.Buffer with write(self, bytes : BytesView) raise {
+pub impl IOWriter for @buffer.Buffer with fn write(self, bytes : BytesView) {
   self.write_bytesview(bytes)
 }

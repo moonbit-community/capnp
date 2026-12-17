@@ -30,9 +30,10 @@ test "parse_invalid_streams" {
     two_segment_missing_padding_message, http_request_message, max_segment_message,
   ]
   for data in cases {
-    let result : Result[@capnp.Message, Error] = try? @capnp.Message::parse(
-      data[:],
-    )
-    guard result is Err(_) else { fail("expected parse failure") }
+    try @capnp.Message::parse(data) catch {
+      _ => ()
+    } noraise {
+      _ => fail("expected parse failure")
+    }
   }
 }

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "peter-jerry-ye/capnp/cmd/main"
 
 // Values
@@ -10,4 +10,3 @@ package "peter-jerry-ye/capnp/cmd/main"
 // Type aliases
 
 // Traits
-

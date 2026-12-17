@@ -1,13 +1,13 @@
 ///|
 pub suberror CapnpError {
   Message(String)
-  PointerOutOfBounds(Int, Int)
-  InvalidPointerKind(UInt)
+  PointerOutOfBounds(Int32, Int32)
+  InvalidPointerKind(UInt32)
   InvalidData(String)
   InvalidPointer(String)
   InvalidList(String)
   InvalidText(String)
-  TraversalLimitExceeded(Int)
+  TraversalLimitExceeded(Int32)
 }
 
 ///|

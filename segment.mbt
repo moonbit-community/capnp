@@ -9,7 +9,7 @@ struct Message {
 }
 
 ///|
-const MAX_STREAM_SEGMENTS : Int = 512
+const MAX_STREAM_SEGMENTS : Int32 = 512
 
 ///|
 pub fn Message::parse(data : BytesView) -> Message raise CapnpError {
@@ -44,7 +44,7 @@ pub fn Message::parse(data : BytesView) -> Message raise CapnpError {
       raise CapnpError::Message("Incomplete segment data")
     }
     let segment_data = data[offset:offset + byte_len]
-    segments.push(Segment::{ data: segment_data })
+    segments.push(Segment::{ data: segment_data, })
     offset = offset + byte_len
   }
   Message::{ segments, }
@@ -73,14 +73,13 @@ pub fn[T : IOReader] Message::read_from(reader : T) -> Message raise {
   let padding = if rem == 0 { 0 } else { 8 - rem }
   if padding > 0 {
     let _ = read_exact_bytes(reader, padding)
-
   }
   let segments : Array[Segment] = []
   for i = 0; i < segment_count; i = i + 1 {
     let size = segment_sizes[i]
     let byte_len = size * 8
     let segment_bytes = read_exact_bytes(reader, byte_len)
-    segments.push(Segment::{ data: segment_bytes[:] })
+    segments.push(Segment::{ data: segment_bytes[:], })
   }
   Message::{ segments, }
 }
@@ -88,7 +87,7 @@ pub fn[T : IOReader] Message::read_from(reader : T) -> Message raise {
 ///|
 pub fn Message::encode(self : Message) -> Bytes {
   let segment_count = self.segments.length()
-  let buffer = @buffer.new()
+  let buffer = @buffer.Buffer()
   let segment_count_uint = (segment_count - 1).to_uint64().to_uint()
   buffer.write_uint_le(segment_count_uint)
   for seg in self.segments {
@@ -118,12 +117,12 @@ pub fn[T : IOWriter] Message::write_to(
 }
 
 ///|
-fn Message::segment_count(self : Message) -> Int {
+fn Message::segment_count(self : Message) -> Int32 {
   self.segments.length()
 }
 
 ///|
-fn Message::segment_at(self : Message, index : Int) -> Segment {
+fn Message::segment_at(self : Message, index : Int32) -> Segment {
   self.segments[index]
 }
 
@@ -133,7 +132,7 @@ fn Message::from_segments(segments : Array[Segment]) -> Message {
 }
 
 ///|
-fn[T : IOReader] read_exact_bytes(reader : T, length : Int) -> Bytes raise {
+fn[T : IOReader] read_exact_bytes(reader : T, length : Int32) -> Bytes raise {
   if length <= 0 {
     return Bytes::from_array([])
   }

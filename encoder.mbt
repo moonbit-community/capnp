@@ -6,40 +6,40 @@ struct MessageWriter {
 ///|
 struct StructWriter {
   writer : MessageWriter
-  data_start_word : Int
-  data_words : Int
-  ptr_start_word : Int
-  ptr_words : Int
+  data_start_word : Int32
+  data_words : Int32
+  ptr_start_word : Int32
+  ptr_words : Int32
 }
 
 ///|
 struct ListWriter {
   writer : MessageWriter
   element_kind : ListElementKind
-  length : Int
-  data_start_word : Int
-  data_start_byte : Int
-  struct_data_words : Int
-  struct_ptr_words : Int
+  length : Int32
+  data_start_word : Int32
+  data_start_byte : Int32
+  struct_data_words : Int32
+  struct_ptr_words : Int32
 }
 
 ///|
 priv struct WriterSegment {
   mut data : FixedArray[Byte]
-  mut next_word : Int
+  mut next_word : Int32
 }
 
 ///|
 pub fn MessageWriter::new() -> MessageWriter {
   let data = FixedArray::make(8, (0 : Byte))
-  MessageWriter::{ segment: WriterSegment::{ data, next_word: 1 } }
+  MessageWriter::{ segment: WriterSegment::{ data, next_word: 1, }, }
 }
 
 ///|
 pub fn MessageWriter::init_root_struct(
   self : MessageWriter,
-  data_words : Int,
-  ptr_words : Int,
+  data_words : Int32,
+  ptr_words : Int32,
 ) -> StructWriter {
   let start_word = MessageWriter::alloc_words(self, data_words + ptr_words)
   let offset = start_word - 1
@@ -62,7 +62,7 @@ pub fn MessageWriter::init_root_struct(
 pub fn MessageWriter::init_root_list(
   self : MessageWriter,
   kind : ListElementKind,
-  length : Int,
+  length : Int32,
 ) -> ListWriter raise CapnpError {
   MessageWriter::init_list_at(self, 0, kind, length)
 }
@@ -71,7 +71,7 @@ pub fn MessageWriter::init_root_list(
 fn MessageWriter::to_message(self : MessageWriter) -> Message {
   let byte_len = self.segment.next_word * 8
   let bytes = Bytes::from_array(self.segment.data[:byte_len])
-  let segment = Segment::{ data: bytes[:] }
+  let segment = Segment::{ data: bytes[:], }
   Message::from_segments([segment])
 }
 
@@ -91,7 +91,7 @@ pub fn[T : IOWriter] MessageWriter::write_to(
 ///|
 pub fn StructWriter::set_bool(
   self : StructWriter,
-  bit_offset : Int,
+  bit_offset : Int32,
   value : Bool,
 ) -> Unit raise CapnpError {
   let bit_limit = self.data_words * 64
@@ -111,8 +111,8 @@ pub fn StructWriter::set_bool(
 ///|
 pub fn StructWriter::set_int8(
   self : StructWriter,
-  byte_offset : Int,
-  value : Int,
+  byte_offset : Int32,
+  value : Int32,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 1)
   let base = self.data_start_word * 8
@@ -122,7 +122,7 @@ pub fn StructWriter::set_int8(
 ///|
 pub fn StructWriter::set_uint8(
   self : StructWriter,
-  byte_offset : Int,
+  byte_offset : Int32,
   value : Byte,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 1)
@@ -133,7 +133,7 @@ pub fn StructWriter::set_uint8(
 ///|
 pub fn StructWriter::set_int16(
   self : StructWriter,
-  byte_offset : Int,
+  byte_offset : Int32,
   value : Int16,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 2)
@@ -144,7 +144,7 @@ pub fn StructWriter::set_int16(
 ///|
 pub fn StructWriter::set_uint16(
   self : StructWriter,
-  byte_offset : Int,
+  byte_offset : Int32,
   value : UInt16,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 2)
@@ -155,8 +155,8 @@ pub fn StructWriter::set_uint16(
 ///|
 pub fn StructWriter::set_int32(
   self : StructWriter,
-  byte_offset : Int,
-  value : Int,
+  byte_offset : Int32,
+  value : Int32,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 4)
   let base = self.data_start_word * 8
@@ -166,8 +166,8 @@ pub fn StructWriter::set_int32(
 ///|
 pub fn StructWriter::set_uint32(
   self : StructWriter,
-  byte_offset : Int,
-  value : UInt,
+  byte_offset : Int32,
+  value : UInt32,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 4)
   let base = self.data_start_word * 8
@@ -177,7 +177,7 @@ pub fn StructWriter::set_uint32(
 ///|
 pub fn StructWriter::set_int64(
   self : StructWriter,
-  byte_offset : Int,
+  byte_offset : Int32,
   value : Int64,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 8)
@@ -188,7 +188,7 @@ pub fn StructWriter::set_int64(
 ///|
 pub fn StructWriter::set_uint64(
   self : StructWriter,
-  byte_offset : Int,
+  byte_offset : Int32,
   value : UInt64,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 8)
@@ -199,7 +199,7 @@ pub fn StructWriter::set_uint64(
 ///|
 pub fn StructWriter::set_float32(
   self : StructWriter,
-  byte_offset : Int,
+  byte_offset : Int32,
   value : Float,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 4)
@@ -210,7 +210,7 @@ pub fn StructWriter::set_float32(
 ///|
 pub fn StructWriter::set_float64(
   self : StructWriter,
-  byte_offset : Int,
+  byte_offset : Int32,
   value : Double,
 ) -> Unit raise CapnpError {
   check_struct_bounds(self, byte_offset, 8)
@@ -221,7 +221,7 @@ pub fn StructWriter::set_float64(
 ///|
 pub fn StructWriter::set_null(
   self : StructWriter,
-  index : Int,
+  index : Int32,
 ) -> Unit raise CapnpError {
   set_pointer_word(self, index, 0)
 }
@@ -229,9 +229,9 @@ pub fn StructWriter::set_null(
 ///|
 pub fn StructWriter::init_struct(
   self : StructWriter,
-  index : Int,
-  data_words : Int,
-  ptr_words : Int,
+  index : Int32,
+  data_words : Int32,
+  ptr_words : Int32,
 ) -> StructWriter raise CapnpError {
   let pointer_word_index = pointer_index(self, index)
   let start_word = MessageWriter::alloc_words(
@@ -257,9 +257,9 @@ pub fn StructWriter::init_struct(
 ///|
 pub fn StructWriter::init_list(
   self : StructWriter,
-  index : Int,
+  index : Int32,
   kind : ListElementKind,
-  length : Int,
+  length : Int32,
 ) -> ListWriter raise CapnpError {
   let pointer_word_index = pointer_index(self, index)
   MessageWriter::init_list_at(self.writer, pointer_word_index, kind, length)
@@ -268,10 +268,10 @@ pub fn StructWriter::init_list(
 ///|
 pub fn StructWriter::init_composite_list(
   self : StructWriter,
-  index : Int,
-  element_count : Int,
-  data_words : Int,
-  ptr_words : Int,
+  index : Int32,
+  element_count : Int32,
+  data_words : Int32,
+  ptr_words : Int32,
 ) -> ListWriter raise CapnpError {
   let pointer_word_index = pointer_index(self, index)
   MessageWriter::init_composite_list_at(
@@ -286,10 +286,10 @@ pub fn StructWriter::init_composite_list(
 ///|
 pub fn StructWriter::set_text(
   self : StructWriter,
-  index : Int,
+  index : Int32,
   text : String,
 ) -> Unit raise CapnpError {
-  let bytes = @encoding/utf8.encode(text)
+  let bytes = @utf8.encode(text)
   let list = StructWriter::init_list(
     self,
     index,
@@ -305,7 +305,7 @@ pub fn StructWriter::set_text(
 ///|
 pub fn StructWriter::set_data(
   self : StructWriter,
-  index : Int,
+  index : Int32,
   data : BytesView,
 ) -> Unit raise CapnpError {
   let list = StructWriter::init_list(
@@ -320,7 +320,7 @@ pub fn StructWriter::set_data(
 }
 
 ///|
-pub fn ListWriter::length(self : ListWriter) -> Int {
+pub fn ListWriter::length(self : ListWriter) -> Int32 {
   self.length
 }
 
@@ -332,7 +332,7 @@ pub fn ListWriter::element_kind(self : ListWriter) -> ListElementKind {
 ///|
 pub fn ListWriter::set_bool(
   self : ListWriter,
-  index : Int,
+  index : Int32,
   value : Bool,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Bit1)
@@ -349,8 +349,8 @@ pub fn ListWriter::set_bool(
 ///|
 pub fn ListWriter::set_int8(
   self : ListWriter,
-  index : Int,
-  value : Int,
+  index : Int32,
+  value : Int32,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte1)
   ensure_list_index(self, index)
@@ -361,7 +361,7 @@ pub fn ListWriter::set_int8(
 ///|
 pub fn ListWriter::set_uint8(
   self : ListWriter,
-  index : Int,
+  index : Int32,
   value : Byte,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte1)
@@ -373,7 +373,7 @@ pub fn ListWriter::set_uint8(
 ///|
 pub fn ListWriter::set_int16(
   self : ListWriter,
-  index : Int,
+  index : Int32,
   value : Int16,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte2)
@@ -385,7 +385,7 @@ pub fn ListWriter::set_int16(
 ///|
 pub fn ListWriter::set_uint16(
   self : ListWriter,
-  index : Int,
+  index : Int32,
   value : UInt16,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte2)
@@ -397,8 +397,8 @@ pub fn ListWriter::set_uint16(
 ///|
 pub fn ListWriter::set_int32(
   self : ListWriter,
-  index : Int,
-  value : Int,
+  index : Int32,
+  value : Int32,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte4)
   ensure_list_index(self, index)
@@ -409,8 +409,8 @@ pub fn ListWriter::set_int32(
 ///|
 pub fn ListWriter::set_uint32(
   self : ListWriter,
-  index : Int,
-  value : UInt,
+  index : Int32,
+  value : UInt32,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte4)
   ensure_list_index(self, index)
@@ -421,7 +421,7 @@ pub fn ListWriter::set_uint32(
 ///|
 pub fn ListWriter::set_int64(
   self : ListWriter,
-  index : Int,
+  index : Int32,
   value : Int64,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte8)
@@ -433,7 +433,7 @@ pub fn ListWriter::set_int64(
 ///|
 pub fn ListWriter::set_uint64(
   self : ListWriter,
-  index : Int,
+  index : Int32,
   value : UInt64,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte8)
@@ -445,7 +445,7 @@ pub fn ListWriter::set_uint64(
 ///|
 pub fn ListWriter::set_float32(
   self : ListWriter,
-  index : Int,
+  index : Int32,
   value : Float,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte4)
@@ -457,7 +457,7 @@ pub fn ListWriter::set_float32(
 ///|
 pub fn ListWriter::set_float64(
   self : ListWriter,
-  index : Int,
+  index : Int32,
   value : Double,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Byte8)
@@ -469,7 +469,7 @@ pub fn ListWriter::set_float64(
 ///|
 pub fn ListWriter::set_null(
   self : ListWriter,
-  index : Int,
+  index : Int32,
 ) -> Unit raise CapnpError {
   ensure_list_kind(self, ListElementKind::Pointer)
   ensure_list_index(self, index)
@@ -479,9 +479,9 @@ pub fn ListWriter::set_null(
 ///|
 pub fn ListWriter::init_struct(
   self : ListWriter,
-  index : Int,
-  data_words : Int,
-  ptr_words : Int,
+  index : Int32,
+  data_words : Int32,
+  ptr_words : Int32,
 ) -> StructWriter raise CapnpError {
   ensure_list_kind(self, ListElementKind::Pointer)
   ensure_list_index(self, index)
@@ -509,9 +509,9 @@ pub fn ListWriter::init_struct(
 ///|
 pub fn ListWriter::init_list(
   self : ListWriter,
-  index : Int,
+  index : Int32,
   kind : ListElementKind,
-  length : Int,
+  length : Int32,
 ) -> ListWriter raise CapnpError {
   ensure_list_kind(self, ListElementKind::Pointer)
   ensure_list_index(self, index)
@@ -526,10 +526,10 @@ pub fn ListWriter::init_list(
 ///|
 pub fn ListWriter::init_composite_list(
   self : ListWriter,
-  index : Int,
-  element_count : Int,
-  data_words : Int,
-  ptr_words : Int,
+  index : Int32,
+  element_count : Int32,
+  data_words : Int32,
+  ptr_words : Int32,
 ) -> ListWriter raise CapnpError {
   ensure_list_kind(self, ListElementKind::Pointer)
   ensure_list_index(self, index)
@@ -545,10 +545,10 @@ pub fn ListWriter::init_composite_list(
 ///|
 pub fn ListWriter::set_text(
   self : ListWriter,
-  index : Int,
+  index : Int32,
   text : String,
 ) -> Unit raise CapnpError {
-  let bytes = @encoding/utf8.encode(text)
+  let bytes = @utf8.encode(text)
   let list = ListWriter::init_list(
     self,
     index,
@@ -564,7 +564,7 @@ pub fn ListWriter::set_text(
 ///|
 pub fn ListWriter::set_data(
   self : ListWriter,
-  index : Int,
+  index : Int32,
   data : BytesView,
 ) -> Unit raise CapnpError {
   let list = ListWriter::init_list(
@@ -581,7 +581,7 @@ pub fn ListWriter::set_data(
 ///|
 pub fn ListWriter::struct_at(
   self : ListWriter,
-  index : Int,
+  index : Int32,
 ) -> StructWriter raise CapnpError {
   if self.element_kind != ListElementKind::Composite {
     raise CapnpError::InvalidList("Expected composite list")
@@ -599,7 +599,7 @@ pub fn ListWriter::struct_at(
 }
 
 ///|
-fn MessageWriter::alloc_words(self : MessageWriter, count : Int) -> Int {
+fn MessageWriter::alloc_words(self : MessageWriter, count : Int32) -> Int32 {
   let start = self.segment.next_word
   self.segment.next_word = self.segment.next_word + count
   let needed = self.segment.next_word * 8
@@ -610,7 +610,7 @@ fn MessageWriter::alloc_words(self : MessageWriter, count : Int) -> Int {
 ///|
 fn MessageWriter::write_word(
   self : MessageWriter,
-  word_index : Int,
+  word_index : Int32,
   word : UInt64,
 ) -> Unit {
   let offset = word_index * 8
@@ -618,7 +618,7 @@ fn MessageWriter::write_word(
 }
 
 ///|
-fn ensure_capacity(segment : WriterSegment, needed : Int) -> Unit {
+fn ensure_capacity(segment : WriterSegment, needed : Int32) -> Unit {
   if needed <= segment.data.length() {
     return
   }
@@ -637,9 +637,9 @@ fn ensure_capacity(segment : WriterSegment, needed : Int) -> Unit {
 ///|
 fn MessageWriter::init_list_at(
   self : MessageWriter,
-  pointer_word_index : Int,
+  pointer_word_index : Int32,
   kind : ListElementKind,
-  length : Int,
+  length : Int32,
 ) -> ListWriter raise CapnpError {
   if length < 0 {
     raise CapnpError::InvalidData("Negative list length")
@@ -791,10 +791,10 @@ fn MessageWriter::init_list_at(
 ///|
 fn MessageWriter::init_composite_list_at(
   self : MessageWriter,
-  pointer_word_index : Int,
-  element_count : Int,
-  data_words : Int,
-  ptr_words : Int,
+  pointer_word_index : Int32,
+  element_count : Int32,
+  data_words : Int32,
+  ptr_words : Int32,
 ) -> ListWriter raise CapnpError {
   if element_count < 0 {
     raise CapnpError::InvalidList("Negative composite list length")
@@ -828,7 +828,10 @@ fn MessageWriter::init_composite_list_at(
 }
 
 ///|
-fn pointer_index(writer : StructWriter, index : Int) -> Int raise CapnpError {
+fn pointer_index(
+  writer : StructWriter,
+  index : Int32,
+) -> Int32 raise CapnpError {
   if index < 0 || index >= writer.ptr_words {
     raise CapnpError::InvalidPointer("Pointer index out of range")
   }
@@ -838,7 +841,7 @@ fn pointer_index(writer : StructWriter, index : Int) -> Int raise CapnpError {
 ///|
 fn set_pointer_word(
   writer : StructWriter,
-  index : Int,
+  index : Int32,
   word : UInt64,
 ) -> Unit raise CapnpError {
   let pointer_word_index = pointer_index(writer, index)
@@ -848,8 +851,8 @@ fn set_pointer_word(
 ///|
 fn check_struct_bounds(
   writer : StructWriter,
-  offset : Int,
-  size : Int,
+  offset : Int32,
+  size : Int32,
 ) -> Unit raise CapnpError {
   let limit = writer.data_words * 8
   if offset < 0 || offset + size > limit {
@@ -858,7 +861,10 @@ fn check_struct_bounds(
 }
 
 ///|
-fn ensure_list_index(reader : ListWriter, index : Int) -> Unit raise CapnpError {
+fn ensure_list_index(
+  reader : ListWriter,
+  index : Int32,
+) -> Unit raise CapnpError {
   if index < 0 || index >= reader.length {
     raise CapnpError::InvalidList("List index out of range")
   }
@@ -871,7 +877,7 @@ fn ensure_list_kind(
 ) -> Unit raise CapnpError {
   if reader.element_kind != expected {
     raise CapnpError::InvalidList(
-      "Expected list kind \{expected}, got \{reader.element_kind}",
+      "Expected list kind \{Repr(expected)}, got \{Repr(reader.element_kind)}",
     )
   }
 }
