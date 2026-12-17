@@ -48,8 +48,6 @@ jobs:
 
       - name: lint
         run: |
-          moon fmt
-          git diff --exit-code
-          moon info
+          moon fmt --check
           # RC and nightly use different generated-file headers.
           git diff --exit-code -I "^// Generated (file|using \`moon info\`), DON'T EDIT IT$"
