@@ -1,5 +1,5 @@
 import {
   "moonbitlang/core/buffer",
   "moonbitlang/core/cmp",
-  "peter-jerry-ye/capnp",
+  "moonbit-community/capnp",
 } for "test"
