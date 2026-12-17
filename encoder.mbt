@@ -810,7 +810,8 @@ fn MessageWriter::init_composite_list_at(
     payload_words.to_uint64().to_uint(),
   )
   MessageWriter::write_word(self, pointer_word_index, pointer)
-  let tag = encode_struct_pointer(
+  // Inline composite tags carry the element count, not a pointer offset.
+  let tag = encode_struct_word(
     element_count,
     data_words.to_uint16(),
     ptr_words.to_uint16(),
