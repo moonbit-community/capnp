@@ -1,8 +1,8 @@
-# peter-jerry-ye/capnp
+# moonbit-community/capnp
 
 Low-level Cap'n Proto decoder/writer for MoonBit.
 
-Import `"peter-jerry-ye/capnp"` in your `moon.pkg`. This example allocates
+Import `"moonbit-community/capnp"` in your `moon.pkg`. This example allocates
 one 64-bit data word and no pointers, then reads back the first byte.
 
 ```mbt check
@@ -29,7 +29,7 @@ test "build and decode" {
 
 The library uses only MoonBit core. With the December 2026 MoonBit
 toolchain, run `moon check --deny-warn` and `moon test --deny-warn` from the
-module root. Native is the default target. Tests include the example above
+module root. Use `--target native` for native builds. Tests include the example above
 and use committed fixtures; Python and the Cap'n Proto CLI are needed only
 to regenerate fixtures.
 
