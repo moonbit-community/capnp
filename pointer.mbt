@@ -148,7 +148,18 @@ fn encode_struct_pointer(
   data_words : UInt16,
   ptr_words : UInt16,
 ) -> UInt64 {
-  let offset_uint = offset_words.to_uint64() & 0x3fffffff
+  // A zero word means null. Point an empty struct at the pointer itself.
+  let offset = if data_words == 0 && ptr_words == 0 { -1 } else { offset_words }
+  encode_struct_word(offset, data_words, ptr_words)
+}
+
+///|
+fn encode_struct_word(
+  offset_or_count : Int32,
+  data_words : UInt16,
+  ptr_words : UInt16,
+) -> UInt64 {
+  let offset_uint = offset_or_count.to_uint64() & 0x3fffffff
   let data_uint = data_words.to_uint64() & 0xffff
   let ptr_uint = ptr_words.to_uint64() & 0xffff
   let offset_part = offset_uint << 2
